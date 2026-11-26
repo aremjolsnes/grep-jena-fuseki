@@ -48,7 +48,7 @@ SELECT ?klasse ?navn (COUNT(DISTINCT ?s) AS ?antall) WHERE {
 
 | Klasse | Hva | Antall |
 |---|---|---|
-| `u:Fagkode` | Fagkode: det som står på vitnemål og kompetansebevis | 6 620 |
+| `u:Fagkode` | Fagkode: identifikator for et fag eller en del av et fag, det som står på vitnemål og kompetansebevis | 6 620 |
 | `u:Opplaeringsfag` | Opplæringsfag: faget det gis opplæring i, bindeleddet mellom fagkode og læreplan | 2 319 |
 | `u:Fagtype` | Fellesfag, valgfag, felles programfag … | 10 |
 | `u:Fagkategori` | Fagkategori, for eksempel Estetiske fag | 8 |
@@ -62,13 +62,13 @@ SELECT ?klasse ?navn (COUNT(DISTINCT ?s) AS ?antall) WHERE {
 |---|---|---|
 | `u:Utdanningsprogram` | Utdanningsprogram i videregående opplæring | 18 |
 | `u:Utdanningsprogramtype` | Studieforberedende eller yrkesfaglig | 2 |
-| `u:Programomraade` | Programområde: et trinn i et utdanningsprogram, for eksempel Vg3 bilfaget, lette kjøretøy | 497 |
+| `u:Programomraade` | Programområde: fastsatt pakke av fag med et gitt årstimetall, som tas under et utdanningsprogram, for eksempel Vg3 bilfaget, lette kjøretøy | 497 |
 | `u:Programomraadetype` | Skole, bedrift eller særløp | 3 |
-| `u:Loepstype` | Løpstype (i dag bare kryssløp) | 1 |
+| `u:Loepstype` | Typen opplæringsløp et programområde kan ha (i dag bare kryssløp) | 1 |
 | `u:Sluttkompetanse` | Studiekompetanse, yrkeskompetanse, fagbrev eller svennebrev | 4 |
 | `u:Opplaeringssted` | Skole eller bedrift | 2 |
 | `u:Opplaeringsnivaa` | Grunnskole, videregående opplæring, forberedende opplæring for voksne | 3 |
-| `u:Aarstrinn` | Årstrinn | 18 |
+| `u:Aarstrinn` | Årstrinn: nivå som angir progresjon i det 13-årige utdanningsløpet | 18 |
 | `u:Semester` | Semester, for eksempel høsten 2021 | 49 |
 
 ### Vurdering og dokumentasjon
@@ -208,7 +208,7 @@ Disse brukes på nesten alle typer og har ikke noe domene:
 |---|---|
 | `u:kode` | Koden, for eksempel `NOR01-07` eller `KM8644` |
 | `u:tittel` | Tittelen på flere språk. For et kompetansemål er tittelen selve målteksten. |
-| `u:kortform` | Kort navn |
+| `u:kortform` | Kort tittel på høyst 30 tegn |
 | `u:beskrivelse` | Beskrivelse, ofte som HTML: teksten i et kjerneelement eller hovedområde, forklaringen av et verb |
 | `u:status` | Publisert eller utgått |
 | `u:sist-endret` | Når posten sist ble endret i Grep |

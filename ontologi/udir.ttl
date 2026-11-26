@@ -32,21 +32,21 @@ udir: a owl:Ontology ;
 
 udir:Laereplan a owl:Class ;
     rdfs:label "Læreplan"@nb, "Læreplan"@nn, "Curriculum"@en ;
-    rdfs:comment "Læreplan uavhengig av revisjon. Omfatter læreplaner i LK06 og LK20."@nb,
-        "Læreplan uavhengig av revisjon. Omfattar læreplanar i LK06 og LK20."@nn,
-        "Curriculum regardless of revision. Covers curricula in LK06 and LK20."@en .
+    rdfs:comment "forskrift i læreplanverket som uttrykker den samlede kompetansen en elev, lærling, lærekandidat eller deltaker skal ha etter endt opplæring på et gitt nivå eller trinn i ett eller flere fag"@nb,
+        "regulation in the curriculum framework that expresses the overall competence a pupil, apprentice, training candidate or participant must have after completing training at a given level or year level in one or more subjects"@en ;
+    skos:scopeNote "Kilde: opplæringsforskrifta § 1-1. Begrepet gjelder på tvers av revisjonene; LK06 og LK20 er teknisk implementert i u:Laereplan og u:Laereplan_lk20."@nb .
 
 udir:Kompetansemaal a owl:Class ;
     rdfs:label "Kompetansemål"@nb, "Kompetansemål"@nn, "Competence aim"@en ;
-    rdfs:comment "Kompetansemål uavhengig av revisjon. Omfatter kompetansemål i LK06 og LK20."@nb,
-        "Kompetansemål uavhengig av revisjon. Omfattar kompetansemål i LK06 og LK20."@nn,
-        "Competence aim regardless of revision. Covers competence aims in LK06 and LK20."@en .
+    rdfs:comment "mål i en læreplan som angir en del av den kompetansen en elev, lærling, praksiskandidat eller deltaker skal ha oppnådd etter endt opplæring på et gitt nivå eller trinn"@nb,
+        "aim in a curriculum that specifies part of the competence a pupil, apprentice, practice candidate or participant must have achieved after completing training at a given level or year level"@en ;
+    skos:scopeNote "Begrepet gjelder på tvers av revisjonene."@nb .
 
 udir:Kompetansemaalsett a owl:Class ;
     rdfs:label "Kompetansemålsett"@nb, "Kompetansemålsett"@nn, "Set of competence aims"@en ;
-    rdfs:comment "Kompetansemålsett uavhengig av revisjon. Omfatter kompetansemålsett i LK06 og LK20."@nb,
-        "Kompetansemålsett uavhengig av revisjon. Omfattar kompetansemålsett i LK06 og LK20."@nn,
-        "Set of competence aims regardless of revision. Covers sets in LK06 and LK20."@en .
+    rdfs:comment "sett med kompetansemål som gjelder for angitte trinn eller nivåer"@nb,
+        "set of competence aims that applies to specified year levels or levels"@en ;
+    skos:scopeNote "Begrepet gjelder på tvers av revisjonene. I LK06 er kompetansemålene i et sett gruppert under hovedområder."@nb .
 
 u:Laereplan rdfs:subClassOf udir:Laereplan .
 u:Laereplan_lk20 rdfs:subClassOf udir:Laereplan .
@@ -85,15 +85,15 @@ u:Kjerneelement_lk20 rdfs:seeAlso u:Hovedomraade .
 
 udir:Reform a owl:Class ;
     rdfs:label "Reform"@nb, "Reform"@nn, "Reform"@en ;
-    rdfs:comment "En utdanningsreform, for eksempel Kunnskapsløftet."@nb,
-        "Ei utdanningsreform, til dømes Kunnskapsløftet."@nn,
-        "An education reform, for example the Knowledge Promotion."@en .
+    rdfs:comment "omfattende, planlagt endring av innholdet, strukturen eller organiseringen av utdanningssystemet"@nb,
+        "extensive, planned change to the content, structure or organisation of the education system"@en ;
+    skos:scopeNote "I Grep er det én reform: Kunnskapsløftet (KL06). Fagfornyelsen er ikke en ny reform, men en revidering av Kunnskapsløftet."@nb .
 
 udir:Revisjon a owl:Class ;
     rdfs:label "Revisjon"@nb, "Revisjon"@nn, "Revision"@en ;
-    rdfs:comment "En revisjon av en reform, med eget læreplanverk. Samiske læreplanverk er varianter innenfor revisjonen."@nb,
-        "Ein revisjon av ei reform, med eige læreplanverk. Samiske læreplanverk er variantar innanfor revisjonen."@nn,
-        "A revision of a reform, with its own national curriculum. Sami curricula are variants within the revision."@en .
+    rdfs:comment "utgave av en reform, med eget læreplanverk"@nb,
+        "edition of a reform, with its own national curriculum framework"@en ;
+    skos:scopeNote "Kunnskapsløftet har to revisjoner: LK06 og LK20 (fagfornyelsen). Samiske læreplanverk (LK06S og LK20S) er varianter innenfor revisjonen, ikke egne revisjoner."@nb .
 
 udir:reform a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "reform"@nb, "reform"@nn, "reform"@en ;

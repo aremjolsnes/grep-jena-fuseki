@@ -191,6 +191,8 @@ har ikke dette problemet.
   `u:`-egenskap i dataene står i ontologien og omvendt, flere mulige klasser står som `owl:unionOf` (flere
   `rdfs:domain` betyr *snitt* i RDFS/OWL), og egenskaper brukt på mer enn ti klasser har ikke domene. Kontroller
   mot dataene etter en endring med spørringene i `docs/ontologi/sporringer.md`.
+  Definisjonene av klasser og egenskaper (`rdfs:comment`) følger Termlosen (data.norge.no/specification/termlosen),
+  og tilleggsopplysninger til en definisjon står i `skos:scopeNote`.
 - **Datatyper (B4):** `rdfs:range` i `ontologi/grep.ttl` bestemmer datatypen. Regelen `02-datatyper.ru` gjør om
   strengverdiene til egenskaper med rekkevidde `xsd:dateTime`, `xsd:integer` eller `xsd:decimal`. Skal en ny
   egenskap få datatype, setter du rekkevidden i ontologien.
