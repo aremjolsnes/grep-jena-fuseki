@@ -165,12 +165,12 @@ SELECT ?type (COUNT(?s) AS ?antall) WHERE {
 
 De største er `u:kompetansemaal` (LK06, omtrent 17 000), `u:kompetansemaal_lk20` (omtrent 15 000) og `u:fagkode`.
 
-**Kompetansemålene i en læreplan** (her LK20-læreplanen i norsk, NOR01-07):
+**Kompetansemålene i en læreplan** (her LK20-læreplanen i norsk, NOR01-08):
 
 ```sparql
 SELECT ?kode ?tittel WHERE {
   ?km a u:kompetansemaal_lk20 ;
-      u:tilhoerer-laereplan d:NOR01-07 ;
+      u:tilhoerer-laereplan d:NOR01-08 ;
       u:kode ?kode ;
       u:tittel ?tittel .
   FILTER(LANG(?tittel) = "default")
@@ -191,7 +191,7 @@ SELECT ?kode ?erstatter ?erstattesAv WHERE {
 }
 ```
 
-Kjeden går på tvers av revisjonene: NOR1-04 → NOR1-05 (LK06) → NOR01-06 (LK20) → NOR01-07. «Erstatter» er en
+Kjeden går på tvers av revisjonene: NOR1-04 → NOR1-05 (LK06) → NOR01-06 (LK20) → NOR01-07 → NOR01-08. «Erstatter» er en
 faglig vurdering. Når en plan splittes i flere, eller bare en liten del av innholdet videreføres, finnes det
 ikke nødvendigvis en erstatter-kobling.
 
@@ -799,7 +799,7 @@ Utsnittet fungerer like godt for grunnskolen (hvert årstrinn har egen fagkode, 
 finnes bare der faget har standpunkt (10. trinn og videregående).
 
 Svaret er en graf. Be om `text/turtle` eller `application/ld+json`, så kan svaret legges rett inn i en prompt.
-For MAT0015 er det omtrent 29 kB som Turtle, og spørringen tar som regel under fire sekunder. Spørringen ligger
+For MAT0015 er det omtrent 31 kB som Turtle, og spørringen tar som regel under fire sekunder. Spørringen ligger
 også i
 [docs/eksempler/laereplanutsnitt.rq](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/docs/eksempler/laereplanutsnitt.rq).
 
@@ -1024,7 +1024,8 @@ Dette gjelder Grep-dataene generelt, ikke bare sandkassen.
 
 - [Samling av SPARQL-spørringer (Grep-wikien)](https://github.com/Utdanningsdirektoratet/Grep_SPARQL/wiki/Samling-av-SPARQL-sp%C3%B8rringer).
   De fleste fungerer også her, med samme svar. Unntak: spørringer som teller eller lister alt i grafen, gir
-  andre tall. Udirs endepunkt (GraphDB) har RDFS-inferens slått på, og her er ontologien med i unionen. Bruk
+  andre tall, fordi ontologien og de normaliserte og utledede dataene er med i unionen her. Bruk
   `GRAPH <urn:graph:grep>` for å få bare dataene. Spørringen som tvinger `@sme` til `@nob` (xb10g54U), avvises av
-  Fuseki fordi den binder samme variabel to ganger.
+  Fuseki-versjonen i sandkassen (5.3) fordi den binder samme variabel to ganger. Udirs endepunkt (Fuseki 6.2)
+  godtar den.
 - [Grep_SPARQL-wikien](https://github.com/Utdanningsdirektoratet/Grep_SPARQL/wiki)
