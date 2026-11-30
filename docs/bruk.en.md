@@ -582,7 +582,7 @@ SELECT ?kode ?yrke ?beskrivelse WHERE {
 } ORDER BY ?kode
 ```
 
-**Which skills are essential for a car service technician, and how many other occupations share them?**
+**Which skills are essential for a vehicle maintenance attendant (servicetekniker, bil), and how many other occupations share them?**
 
 ```sparql
 PREFIX esco: <http://data.europa.eu/esco/model#>
@@ -627,9 +627,9 @@ The relation is read from the competence aim:
 
 | Relation | Means | Example |
 |---|---|---|
-| `skos:closeMatch` | about the same | KM8647 (low-voltage systems) ↔ *repair electrical vehicle systems* |
+| `skos:closeMatch` | about the same | KM8647 (low-voltage systems) ↔ *repair vehicle electrical systems* |
 | `skos:narrowMatch` | the skill is part of the aim | KM8640 (wheel equipment) ↔ *balance tyres* |
-| `skos:broadMatch` | the skill is broader than the aim | KM10083 (brakes) ↔ *perform vehicle repairs* |
+| `skos:broadMatch` | the skill is broader than the aim | KM10083 (brakes) ↔ *carry out repair of vehicles* |
 | `skos:relatedMatch` | related, but not part of the aim | KM8644 (drivetrains) ↔ *hybrid vehicle architecture* |
 
 The links are described with [SSSOM](https://mapping-commons.github.io/sssom/), a standard for links between
