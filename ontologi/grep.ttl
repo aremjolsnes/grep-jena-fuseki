@@ -290,7 +290,7 @@ u:opplaeringsfag rdfs:subClassOf u:Opplaeringsfag .
 u:Opplaeringsnivaa a owl:Class ;
     rdfs:label "Teaching level"@en,
         "Opplæringsnivå"@nb ;
-    rdfs:comment "level of education: primary and lower secondary, upper secondary or preparatory adult education"@en,
+    rdfs:comment "level of education: primary and lower secondary, upper secondary or preparatory education for adults"@en,
         "nivå i opplæringen: grunnskole, videregående opplæring eller forberedende opplæring for voksne"@nb ;
     skos:scopeNote "Brukes på læreplaner, fagtyper og merknader."@nb ;
     rdfs:subClassOf u:opplaeringsnivaa ;
