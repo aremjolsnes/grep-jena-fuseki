@@ -155,7 +155,7 @@ broen mellom dem.
 
 ```sparql
 SELECT ?navn ?verdi WHERE {
-  GRAPH <urn:graph:grep> { d:NOR01-07 ?egenskap ?verdi }
+  GRAPH <urn:graph:grep> { d:NOR01-08 ?egenskap ?verdi }
   GRAPH <urn:graph:ontologi> { ?egenskap rdfs:label ?navn FILTER(LANG(?navn) = "nb") }
   FILTER(!isLiteral(?verdi) || LANG(?verdi) IN ("", "default"))
 } ORDER BY ?navn
@@ -252,7 +252,7 @@ har erstattet, hele kjeden bakover:
 
 ```sparql
 SELECT ?tidligere WHERE {
-  d:NOR01-07 dcterms:replaces+ ?tidligere .
+  d:NOR01-08 dcterms:replaces+ ?tidligere .
 }
 ```
 

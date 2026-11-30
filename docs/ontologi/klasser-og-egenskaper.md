@@ -30,14 +30,14 @@ SELECT ?klasse ?navn (COUNT(DISTINCT ?s) AS ?antall) WHERE {
 | Klasse | Hva | Antall |
 |---|---|---|
 | `u:Laereplan` | Læreplan i LK06 | 594 |
-| `u:Laereplan_lk20` | Læreplan i LK20 | 515 |
+| `u:Laereplan_lk20` | Læreplan i LK20 | 518 |
 | `u:Kompetansemaalsett` | Kompetansemålsett i LK06: målene for et trinn eller et programfag | 1 320 |
-| `u:Kompetansemaalsett_lk20` | Kompetansemålsett i LK20 | 1 197 |
+| `u:Kompetansemaalsett_lk20` | Kompetansemålsett i LK20 | 1 203 |
 | `u:Kompetansemaal` | Kompetansemål i LK06 | 17 021 |
-| `u:Kompetansemaal_lk20` | Kompetansemål i LK20 | 15 189 |
+| `u:Kompetansemaal_lk20` | Kompetansemål i LK20 | 15 264 |
 | `u:Hovedomraade` | Hovedområde: inndelingen av innholdet i en LK06-læreplan | 1 485 |
 | `u:Programfag` | Programfag: inndelingen i LK06-læreplaner som har programfag i stedet for hovedområder | 454 |
-| `u:Kjerneelement_lk20` | Kjerneelement: det viktigste innholdet i faget (LK20) | 1 890 |
+| `u:Kjerneelement_lk20` | Kjerneelement: det viktigste innholdet i faget (LK20) | 1 901 |
 | `u:Tverrfaglig_tema_lk20` | De tre tverrfaglige temaene (LK20) | 3 |
 | `u:Grunnleggende_ferdighet_lk20` | De fem grunnleggende ferdighetene (LK20) | 5 |
 | `u:Verb_lk20` | Verb i kompetansemålene, med Udirs forklaring (LK20) | 94 |
@@ -48,8 +48,8 @@ SELECT ?klasse ?navn (COUNT(DISTINCT ?s) AS ?antall) WHERE {
 
 | Klasse | Hva | Antall |
 |---|---|---|
-| `u:Fagkode` | Fagkode: identifikator for et fag eller en del av et fag, det som står på vitnemål og kompetansebevis | 6 620 |
-| `u:Opplaeringsfag` | Opplæringsfag: faget det gis opplæring i, bindeleddet mellom fagkode og læreplan | 2 319 |
+| `u:Fagkode` | Fagkode: identifikator for et fag eller en del av et fag, det som står på vitnemål og kompetansebevis | 6 626 |
+| `u:Opplaeringsfag` | Opplæringsfag: faget det gis opplæring i, bindeleddet mellom fagkode og læreplan | 2 323 |
 | `u:Fagtype` | Fellesfag, valgfag, felles programfag … | 10 |
 | `u:Fagkategori` | Fagkategori, for eksempel Estetiske fag | 8 |
 | `u:Fagomraade` | Fagområde under en fagkategori, for eksempel Dansefag | 51 |
@@ -62,7 +62,7 @@ SELECT ?klasse ?navn (COUNT(DISTINCT ?s) AS ?antall) WHERE {
 |---|---|---|
 | `u:Utdanningsprogram` | Utdanningsprogram i videregående opplæring | 18 |
 | `u:Utdanningsprogramtype` | Studieforberedende eller yrkesfaglig | 2 |
-| `u:Programomraade` | Programområde: fastsatt pakke av fag med et gitt årstimetall, som tas under et utdanningsprogram, for eksempel Vg3 bilfaget, lette kjøretøy | 497 |
+| `u:Programomraade` | Programområde: fastsatt pakke av fag med et gitt årstimetall, som tas under et utdanningsprogram, for eksempel Vg3 bilfaget, lette kjøretøy | 498 |
 | `u:Programomraadetype` | Skole, bedrift eller særløp | 3 |
 | `u:Loepstype` | Typen opplæringsløp et programområde kan ha (i dag bare kryssløp) | 1 |
 | `u:Sluttkompetanse` | Studiekompetanse, yrkeskompetanse, fagbrev eller svennebrev | 4 |
@@ -101,12 +101,12 @@ i dataene» i [brukerveiledningen](../bruk.md#egenheter-i-dataene).
 
 | Klasse | Hva | Antall |
 |---|---|---|
-| `udir:Laereplan` | Læreplan uavhengig av revisjon | 1 109 |
-| `udir:Kompetansemaal` | Kompetansemål uavhengig av revisjon | 32 210 |
-| `udir:Kompetansemaalsett` | Kompetansemålsett uavhengig av revisjon | 2 517 |
+| `udir:Laereplan` | Læreplan uavhengig av revisjon | 1 112 |
+| `udir:Kompetansemaal` | Kompetansemål uavhengig av revisjon | 32 285 |
+| `udir:Kompetansemaalsett` | Kompetansemålsett uavhengig av revisjon | 2 523 |
 | `udir:Reform` | En utdanningsreform | 1 |
 | `udir:Revisjon` | En revisjon av en reform, med eget læreplanverk | 2 |
-| `udir:Gyldighet` | Gyldighetsperioden for én kobling mellom to ressurser | 36 210 |
+| `udir:Gyldighet` | Gyldighetsperioden for én kobling mellom to ressurser | 36 258 |
 
 ## Slik henger hovedklassene sammen
 
@@ -206,7 +206,7 @@ Disse brukes på nesten alle typer og har ikke noe domene:
 
 | Egenskap | Innhold |
 |---|---|
-| `u:kode` | Koden, for eksempel `NOR01-07` eller `KM8644` |
+| `u:kode` | Koden, for eksempel `NOR01-08` eller `KM8644` |
 | `u:tittel` | Tittelen på flere språk. For et kompetansemål er tittelen selve målteksten. |
 | `u:kortform` | Kort tittel på høyst 30 tegn |
 | `u:beskrivelse` | Beskrivelse, ofte som HTML: teksten i et kjerneelement eller hovedområde, forklaringen av et verb |
@@ -299,7 +299,7 @@ Mange navn med liten forbokstav er begge deler. Da avgjør plassen i trippelet h
 ```sparql
 SELECT ?sett ?maal WHERE {
   ?sett a u:kompetansemaalsett_lk20 ;      # type: står etter «a»
-        u:tilhoerer-laereplan d:NOR01-07 ;
+        u:tilhoerer-laereplan d:NOR01-08 ;
         u:kompetansemaal ?maal .           # egenskap: står mellom to ressurser
 } LIMIT 10
 ```

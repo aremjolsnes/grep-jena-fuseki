@@ -19,9 +19,9 @@ flowchart LR
 
 | Regel | Leser i ontologien | Gir | Tripler |
 |---|---|---|---|
-| [R1](#r1-typer-via-underklasser) | `rdfs:subClassOf` | Typene med stor forbokstav og overbegrepene | 85 500 |
-| [R2](#r2-egenskaper-via-underegenskaper) | `rdfs:subPropertyOf` | Dublin Core, schema.org og `skos:broader` | 144 200 |
-| [R3](#r3-revisjon) | `udir:gjelderRevisjon` | `udir:revisjon` på hver ressurs | 39 800 |
+| [R1](#r1-typer-via-underklasser) | `rdfs:subClassOf` | Typene med stor forbokstav og overbegrepene | 85 700 |
+| [R2](#r2-egenskaper-via-underegenskaper) | `rdfs:subPropertyOf` | Dublin Core, schema.org og `skos:broader` | 144 400 |
+| [R3](#r3-revisjon) | `udir:gjelderRevisjon` | `udir:revisjon` på hver ressurs | 39 900 |
 | [R4](#r4-skos-begreper) | `udir:begrepssystem` | SKOS-begreper av kodelistene | 600 |
 | [R5](#r5-språk) | (ingen, bruker språkkoden) | `skos:exactMatch` til EUs språktabell | 10 |
 
@@ -80,13 +80,13 @@ Ontologien har åtte underegenskaper, alle til kjente vokabularer:
 
 | Egenskap | Er en | Tripler |
 |---|---|---|
-| `udir:gyldigFra` | `schema:validFrom` | 44 550 |
-| `udir:gyldigTil` | `schema:validThrough` | 44 550 |
-| `u:tilhoerer-laereplan` | `dcterms:isPartOf` | 44 079 |
-| `u:erstatter` | `dcterms:replaces` | 4 410 |
-| `u:erstattes-av` | `dcterms:isReplacedBy` | 4 410 |
-| `u:fastsatt-spraak` | `dcterms:language` | 1 109 |
-| `u:fastsatt-dato` | `dcterms:dateAccepted` | 1 031 |
+| `udir:gyldigFra` | `schema:validFrom` | 44 608 |
+| `udir:gyldigTil` | `schema:validThrough` | 44 608 |
+| `u:tilhoerer-laereplan` | `dcterms:isPartOf` | 44 171 |
+| `u:erstatter` | `dcterms:replaces` | 4 411 |
+| `u:erstattes-av` | `dcterms:isReplacedBy` | 4 411 |
+| `u:fastsatt-spraak` | `dcterms:language` | 1 112 |
+| `u:fastsatt-dato` | `dcterms:dateAccepted` | 1 034 |
 | `u:fagkategori` | `skos:broader` | 51 |
 
 Tre valg er verdt å kjenne:
@@ -174,7 +174,7 @@ Det utledede ligger i sin egen graf, så det er lett å skille fra dataene. Alt 
 
 ```sparql
 SELECT ?egenskap ?verdi WHERE {
-  GRAPH <urn:graph:utledet> { d:NOR01-07 ?egenskap ?verdi }
+  GRAPH <urn:graph:utledet> { d:NOR01-08 ?egenskap ?verdi }
 }
 ```
 

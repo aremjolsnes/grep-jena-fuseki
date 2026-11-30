@@ -200,8 +200,8 @@ does not have this problem.
   (phase 3, `sparql/utledning/`): R1 follows `rdfs:subClassOf`, R2 follows `rdfs:subPropertyOf`. Both follow what
   is in `urn:graph:ontologi`, so new classes and properties in the ontology take effect without rule changes.
 - **Subproperties:** R2 follows all `rdfs:subPropertyOf`, so they must make sense. The two yes/no properties for the
-  highest level (pupil and private candidate) are therefore not subproperties of a shared property (clarified 2026-11-08):
-  the value can differ for pupils and private candidates. The subproperties today are in `udir.ttl` (Dublin Core, SKOS,
+  highest level (pupil and external candidate) are therefore not subproperties of a shared property (clarified 2026-11-08):
+  the value can differ for pupils and external candidates. The subproperties today are in `udir.ttl` (Dublin Core, SKOS,
   schema.org).
 - The classes with a capital initial were chosen because many lower-case URIs are also used as properties,
   e.g. `u:kompetansemaalsett` and `u:opplaeringsfag`.

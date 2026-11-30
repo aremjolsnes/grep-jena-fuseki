@@ -35,7 +35,7 @@ flowchart TB
 | Grep-ontologien | `ontologi/grep.ttl` | `u:` | Klassene og egenskapene i Grep slik de brukes i dataene, og koblingen mellom klassen og typen i dataene |
 | `udir:`-laget | `ontologi/udir.ttl` | `udir:` | Sandkassens forslag til begreper som ikke hører til én revisjon |
 
-Til sammen er det 2 063 tripler: 50 klasser, 89 objektegenskaper, 83 dataegenskaper og 5 begrepssystemer.
+Til sammen er det 2 147 tripler: 50 klasser, 89 objektegenskaper, 83 dataegenskaper og 5 begrepssystemer.
 
 Navnerommene er `u:` = `http://psi.udir.no/ontologi/kl06/` og `udir:` = `http://psi.udir.no/ontologi/`.
 Grep-ressursene selv ligger i `d:` = `http://psi.udir.no/kl06/`.
@@ -118,7 +118,7 @@ SELECT ?type (COUNT(?s) AS ?antall) WHERE {
 } GROUP BY ?type
 ```
 
-Begge gir 15 189. Hos Udir gir bare den med liten forbokstav treff.
+Begge gir 15 264. Hos Udir gir bare den med liten forbokstav treff.
 
 ## udir:-laget
 

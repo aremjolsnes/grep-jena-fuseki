@@ -15,7 +15,7 @@ flowchart LR
   sk[("The Grep sandbox<br/>data + ontology<br/>+ links")]
   sk --> wb["SPARQL workbench<br/>write and run queries"]
   sk --> lp["laereplan-prompt<br/>from subject code to AI prompt"]
-  sk --> egne["Your own clients<br/>curl, rdflib, YASGUI …"]
+  sk --> egne["Other clients<br/>curl, rdflib, YASGUI …"]
 ```
 
 The data is in Norwegian, and so are the names of types, properties and variables in the queries. Titles are
@@ -273,7 +273,7 @@ that belong to one revision have `udir:revisjon`:
 | Revision | Classes |
 |---|---|
 | `udir:LK06` | curriculum, competence aim, competence aim set, main subject area and programme subject |
-| `udir:LK20` | curriculum, competence aim, competence aim set, core element, interdisciplinary topic, basic skill, word explanation and verb |
+| `udir:LK20` | curriculum, competence aim, competence aim set, core element, interdisciplinary topic, basic skill, glossary entity and verb |
 
 Subject codes, teaching subjects, programme areas and other resources that apply to both revisions have no revision.
 
