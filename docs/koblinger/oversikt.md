@@ -124,8 +124,8 @@ Vokabularene er offisielle. Koblingene mellom dem er av ulikt slag, og du bør v
 | STYRK-08 → ISCO-08 | 576 | Samme koder. STYRK-08 bygger på ISCO-08. |
 | ESCO-yrke → ISCO-08, ferdighet → yrke | 727 og 26 650 | ESCO selv |
 | NUS → ISCED-F og ISCED 2011 | 858 | SSBs korrespondansetabeller |
-| Programområde → STYRK-08 | 300 | 194 fra SSBs Yrkeskatalog, 106 vurdert manuelt i sandkassen |
-| Programområde → NUS | 491 | Sandkassens forslag. 421 har samme navn og trinn som NUS-koden. |
+| Programområde → STYRK-08 | 301 | 194 fra SSBs Yrkeskatalog, 107 vurdert manuelt i sandkassen |
+| Programområde → NUS | 492 | Sandkassens forslag. 421 har samme navn og trinn som NUS-koden. |
 | Kompetansemål → ESCO-ferdighet | 23 940 | Sandkassens forslag fra en språkmodell. 454 er vurdert av et menneske. |
 | Språk → EUs språktabell | 10 | Samme ISO 639-koder |
 

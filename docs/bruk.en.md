@@ -514,7 +514,7 @@ linked to their occupational group in Statistics Norway's (SSB) occupational cla
 group in ESCO, the EU classification of occupations and skills. From there you find the ESCO occupations and their
 skills.
 
-- **300 of 309 programme areas** have a link, including expired ones, so that those who took the education earlier
+- **301 of 310 programme areas** have a link, including expired ones, so that those who took the education earlier
   are included. 194 links come directly from SSB's occupation catalogue (Yrkeskatalogen). The others have been
   assessed manually.
 - Links never go to STYRK major group 1 (managers) or 2 (professionals), which require higher education.
@@ -702,7 +702,7 @@ code has `skos:broadMatch` on to the field of education in ISCED-F 2013 (which E
 ISCED 2011, according to SSB's own correspondence tables. These are the classifications used in European education
 statistics and in Europass.
 
-- **491 of 497 programme areas** have a link. 421 have the same name and year level as the NUS code, for example
+- **492 of 498 programme areas** have a link. 421 have the same name and year level as the NUS code, for example
   «Bilfaget, lette kjøretøy» at Vg3 and NUS 455204 «Bilfaget, lette kjøretøy, Vg3».
 - If the code exists in both the new and the old scheme, expired programme areas get the old scheme and published ones the new.
 - Variants for Steiner schools, Montessori schools and the German School have the same code as the ordinary version

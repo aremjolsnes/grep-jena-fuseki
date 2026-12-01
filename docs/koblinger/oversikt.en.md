@@ -124,8 +124,8 @@ The vocabularies are official. The links between them are of different kinds, an
 | STYRK-08 → ISCO-08 | 576 | The same codes. STYRK-08 is based on ISCO-08. |
 | ESCO occupation → ISCO-08, skill → occupation | 727 and 26,650 | ESCO itself |
 | NUS → ISCED-F and ISCED 2011 | 858 | SSB's correspondence tables |
-| Programme area → STYRK-08 | 300 | 194 from SSB's occupation catalogue (Yrkeskatalogen), 106 assessed manually in the sandbox |
-| Programme area → NUS | 491 | The sandbox's proposal. 421 have the same name and year level as the NUS code. |
+| Programme area → STYRK-08 | 301 | 194 from SSB's occupation catalogue (Yrkeskatalogen), 107 assessed manually in the sandbox |
+| Programme area → NUS | 492 | The sandbox's proposal. 421 have the same name and year level as the NUS code. |
 | Competence aim → ESCO skill | 23,940 | The sandbox's proposal from a language model. 454 have been assessed by a human. |
 | Language → EU language table | 10 | The same ISO 639 codes |
 

@@ -503,7 +503,7 @@ yrkesgruppen sin i SSBs yrkesklassifisering STYRK-08 med `udir:yrkesklassifiseri
 ISCO-08, og hver gruppe har `skos:exactMatch` til samme ISCO-gruppe i ESCO, EUs klassifikasjon av yrker og
 ferdigheter. Derfra finner man ESCO-yrkene og ferdighetene deres.
 
-- **300 av 309 programområder** har en kobling, også utgåtte, slik at de som tok utdanningen tidligere er med.
+- **301 av 310 programområder** har en kobling, også utgåtte, slik at de som tok utdanningen tidligere er med.
   194 koblinger kommer direkte fra SSBs Yrkeskatalog. De andre er vurdert manuelt.
 - Koblinger går aldri til STYRK-hovedgruppe 1 (ledere) eller 2 (akademiske yrker), som krever høyere utdanning.
 - STYRK-08 ligger som begrepssystem (`udir:Styrk08`) med alle 582 gruppene på fire nivåer og `skos:broader`
@@ -688,7 +688,7 @@ NUS, så koblingen er sandkassens eksperimentelle forslag. NUS-koden har `skos:b
 publiserer) og nivået i ISCED 2011, etter SSBs egne korrespondansetabeller. Det er klassifiseringene som brukes i
 europeisk utdanningsstatistikk og i Europass.
 
-- **491 av 497 programområder** har en kobling. 421 har samme navn og trinn som NUS-koden, for eksempel
+- **492 av 498 programområder** har en kobling. 421 har samme navn og trinn som NUS-koden, for eksempel
   «Bilfaget, lette kjøretøy» på Vg3 og NUS 455204 «Bilfaget, lette kjøretøy, Vg3».
 - Finnes koden både i ny og gammel ordning, får utgåtte programområder gammel ordning og publiserte ny.
 - Varianter for Steinerskolen, Montessori og Den tyske skole har samme kode som den vanlige utgaven av

@@ -38,7 +38,7 @@ them. Of the levels there are therefore only two:
 | Level | Means | Programme areas |
 |---|---|---|
 | `3` | Upper secondary, basic education (Vg1 and Vg2) | 147 |
-| `4` | Upper secondary, final education (Vg3) | 344 |
+| `4` | Upper secondary, final education (Vg3) | 345 |
 
 ## How it is stored in the sandbox
 
@@ -79,7 +79,7 @@ SELECT ?kode ?navn WHERE {
 
 ## The link from the programme areas
 
-`udir:utdanningsklassifisering` goes from a programme area to the single education in NUS. **491 of 497**
+`udir:utdanningsklassifisering` goes from a programme area to the single education in NUS. **492 of 498**
 programme areas have a link.
 
 > There is no official table from programme area to NUS. The link is the sandbox's proposal.
@@ -89,7 +89,7 @@ programme areas have a link.
 | `ssb-navn` | 421 | The programme area has the same name and year level as the NUS code, for example «Bilfaget, lette kjøretøy» at Vg3 and NUS 455204 «Bilfaget, lette kjøretøy, Vg3» |
 | `som-vanlig-utgave` | 29 | Variants for Steiner schools, Montessori schools and the German School. They get the same code as the ordinary version of the programme area. |
 | `forslag` | 20 | The name is not quite the same, but the link is considered certain |
-| `manuell` | 21 | The name did not match. Assessed by a human. |
+| `manuell` | 22 | The name did not match. Assessed by a human. |
 | `ingen` | 6 | Without a link, for example placeholders from Reform 94 |
 
 The method is given in the source, [nus.csv](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/ontologi/koblinger/nus.csv),

@@ -4633,6 +4633,7 @@ d:DTSPD3---- udir:utdanningsklassifisering nus:416113 .
 d:DTSTH2---- udir:utdanningsklassifisering nus:316608 .
 d:DTSTR3---- udir:utdanningsklassifisering nus:416619 .
 d:DTTDR3---- udir:utdanningsklassifisering nus:458340 .
+d:DTTFU3---- udir:utdanningsklassifisering nus:455305 .
 d:DTTED3---- udir:utdanningsklassifisering nus:416114 .
 d:DTTKS3---- udir:utdanningsklassifisering nus:416907 .
 d:DTTRB3---- udir:utdanningsklassifisering nus:458341 .

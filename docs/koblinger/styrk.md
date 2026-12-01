@@ -79,13 +79,13 @@ flowchart LR
   s -- "skos:exactMatch" --> i["isco:C7231"]
 ```
 
-**300 av 309** programområder med yrkestittel har en kobling. Utgåtte programområder er med, slik at de som
+**301 av 310** programområder med yrkestittel har en kobling. Utgåtte programområder er med, slik at de som
 tok utdanningen tidligere, også kan plasseres.
 
 | Metode | Antall | Betyr |
 |---|---|---|
 | `ssb-yrkeskatalog` | 194 | Yrkestittelen står i SSBs Yrkeskatalog med en STYRK-kode |
-| `forslag` og `manuell` | 106 | Yrkestittelen står ikke i katalogen. Koden er vurdert manuelt i sandkassen, for 15 av dem med ESCO som støtte. |
+| `forslag` og `manuell` | 107 | Yrkestittelen står ikke i katalogen. Koden er vurdert manuelt i sandkassen, for 15 av dem med ESCO som støtte. |
 | `ingen` | 9 | Bevisst uten kobling |
 
 Metoden står i kilden, [styrk.csv](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/ontologi/koblinger/styrk.csv),
@@ -143,7 +143,7 @@ SELECT ?hovedgruppe ?navn (COUNT(DISTINCT ?p) AS ?antall) WHERE {
 } GROUP BY ?hovedgruppe ?navn ORDER BY ?hovedgruppe
 ```
 
-I november 2026 er 189 av 300 i hovedgruppe 7, Håndverkere. Hovedgruppe 0, 1 og 2 har ingen.
+I november 2026 er 190 av 301 i hovedgruppe 7, Håndverkere. Hovedgruppe 0, 1 og 2 har ingen.
 
 **Bare gjeldende programområder.** Legg til status når du vil ha dagens tilbud:
 

@@ -4797,6 +4797,7 @@ d:DTSME3---- udir:yrkesklassifisering styrk:7221 .
 d:DTSPD3---- udir:yrkesklassifisering styrk:7318 .
 d:DTSTR3---- udir:yrkesklassifisering styrk:7318 .
 d:DTTDR3---- udir:yrkesklassifisering styrk:7115 .
+d:DTTFU3---- udir:yrkesklassifisering styrk:7311 .
 d:DTTED3---- udir:yrkesklassifisering styrk:7318 .
 d:DTTKS3---- udir:yrkesklassifisering styrk:3433 .
 d:DTTRB3---- udir:yrkesklassifisering styrk:7115 .

@@ -38,7 +38,7 @@ dem. Av nivåene er det derfor bare to:
 | Nivå | Betyr | Programområder |
 |---|---|---|
 | `3` | Videregående, grunnutdanning (Vg1 og Vg2) | 147 |
-| `4` | Videregående, avsluttende utdanning (Vg3) | 344 |
+| `4` | Videregående, avsluttende utdanning (Vg3) | 345 |
 
 ## Slik ligger den i sandkassen
 
@@ -79,7 +79,7 @@ SELECT ?kode ?navn WHERE {
 
 ## Koblingen fra programområdene
 
-`udir:utdanningsklassifisering` går fra et programområde til enkeltutdanningen i NUS. **491 av 497**
+`udir:utdanningsklassifisering` går fra et programområde til enkeltutdanningen i NUS. **492 av 498**
 programområder har en kobling.
 
 > Det finnes ingen offisiell tabell fra programområde til NUS. Koblingen er sandkassens forslag.
@@ -89,7 +89,7 @@ programområder har en kobling.
 | `ssb-navn` | 421 | Programområdet har samme navn og trinn som NUS-koden, for eksempel «Bilfaget, lette kjøretøy» på Vg3 og NUS 455204 «Bilfaget, lette kjøretøy, Vg3» |
 | `som-vanlig-utgave` | 29 | Varianter for Steinerskolen, Montessori og Den tyske skole. De får samme kode som den vanlige utgaven av programområdet. |
 | `forslag` | 20 | Navnet er ikke helt likt, men koblingen er regnet som sikker |
-| `manuell` | 21 | Navnet stemte ikke. Vurdert av et menneske. |
+| `manuell` | 22 | Navnet stemte ikke. Vurdert av et menneske. |
 | `ingen` | 6 | Uten kobling, for eksempel plassholdere fra Reform 94 |
 
 Metoden står i kilden, [nus.csv](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/ontologi/koblinger/nus.csv),

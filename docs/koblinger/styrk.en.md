@@ -79,13 +79,13 @@ flowchart LR
   s -- "skos:exactMatch" --> i["isco:C7231"]
 ```
 
-**300 of 309** programme areas with a professional title have a link. Expired programme areas are included, so that those who
+**301 of 310** programme areas with a professional title have a link. Expired programme areas are included, so that those who
 took the education earlier can also be placed.
 
 | Method | Number | Means |
 |---|---|---|
 | `ssb-yrkeskatalog` | 194 | The professional title is in SSB's occupation catalogue (Yrkeskatalogen) with a STYRK code |
-| `forslag` and `manuell` | 106 | The professional title is not in the catalogue. The code has been assessed manually in the sandbox, for 15 of them with ESCO as support. |
+| `forslag` and `manuell` | 107 | The professional title is not in the catalogue. The code has been assessed manually in the sandbox, for 15 of them with ESCO as support. |
 | `ingen` | 9 | Deliberately without a link |
 
 The method is given in the source, [styrk.csv](https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/ontologi/koblinger/styrk.csv),
@@ -143,7 +143,7 @@ SELECT ?hovedgruppe ?navn (COUNT(DISTINCT ?p) AS ?antall) WHERE {
 } GROUP BY ?hovedgruppe ?navn ORDER BY ?hovedgruppe
 ```
 
-In November 2026, 189 of 300 are in major group 7, craft and related trades workers. Major groups 0, 1 and 2 have none.
+In November 2026, 190 of 301 are in major group 7, craft and related trades workers. Major groups 0, 1 and 2 have none.
 
 **Only current programme areas.** Add the status when you want today's offer:
 
