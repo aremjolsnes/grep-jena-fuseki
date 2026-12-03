@@ -180,8 +180,12 @@ last_graf PUT  "$G_ONTOLOGI" text/turtle "$REPO/ontologi/grep.ttl"
 last_graf POST "$G_ONTOLOGI" text/turtle "$REPO/ontologi/udir.ttl"
 
 # 5b. Koblinger til andre kunnskapsgrafer (idé 4 i docs/ideer.md). styrk.ttl lages av scripts/lag-styrk-ttl.py.
+# Tømmes først med DROP og fylles så med POST, ikke PUT: grafen er stor (340 000 tripler), og en PUT sletter den gamle
+# før Fuseki leser resten av innholdet. Etter en treg MOVE tok det over 30 s, og Fly-proxyen brøt forbindelsen (502,
+# 2026-12-03), samme sak som for rådataene over.
 logg "Laster koblinger til <$G_KOBLINGER> ..."
-last_graf PUT "$G_KOBLINGER" text/turtle "$REPO/ontologi/koblinger/styrk.ttl"
+oppdater "DROP SILENT GRAPH <$G_KOBLINGER>"
+last_graf POST "$G_KOBLINGER" text/turtle "$REPO/ontologi/koblinger/styrk.ttl"
 last_graf POST "$G_KOBLINGER" text/turtle "$REPO/ontologi/koblinger/nus.ttl"   # lages av scripts/lag-nus-ttl.py
 last_graf POST "$G_KOBLINGER" text/turtle "$REPO/ontologi/koblinger/esco-yrker.ttl"   # lages av scripts/lag-esco-ttl.py
 last_graf POST "$G_KOBLINGER" text/turtle "$REPO/ontologi/koblinger/esco-ferdigheter.ttl"   # scripts/lag-esco-ferdigheter-ttl.py
