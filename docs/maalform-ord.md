@@ -15,6 +15,7 @@ Laget av `scripts/lag-maalform-ord.py` ut fra Grep-dataene selv, og brukt av kon
 | gjøre | 2831 | 3 |
 | innebærer | 2636 | 0 |
 | opplæringen | 2455 | 0 |
+| de (homograf: på nynorsk bare 2. person flertall, bokmål «dere», som Grep nesten aldri bruker; skal alltid ses på) | 2437 | 5 |
 | elevene | 2420 | 1 |
 | rede | 2345 | 3 |
 | være (homograf: i Nynorskordboka bare substantivet («det å vere») og adjektivet vær, ikke verbet) | 2208 | 18 |
@@ -76,6 +77,6 @@ Laget av `scripts/lag-maalform-ord.py` ut fra Grep-dataene selv, og brukt av kon
 
 ## Tatt ut fordi de er tillatte former i den andre målformen
 
-- **Bokmål, tillatt på nynorsk:** de, tekster, legge, egne, planlegge, fremme
+- **Bokmål, tillatt på nynorsk:** tekster, legge, egne, planlegge, fremme
 - **Nynorsk, tillatt på bokmål:** òg, eigne, utviklinga, eiga, eige, rettleiing, høve, rettleiinga, val, ei, løyse
 

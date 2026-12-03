@@ -46,6 +46,10 @@ HOMOGRAFER = {
         "være": "i Nynorskordboka bare substantivet («det å vere») og adjektivet vær, ikke verbet",
         "egen": "i Nynorskordboka bare adjektivet egen («sta»)",
         "eget": "i Nynorskordboka bare en form av substantivet eg",
+        # På nynorsk er «de» bare riktig der bokmål har «dere» (2. person flertall). Personlige pronomen i 2. person er
+        # så godt som fraværende i Grep (kanskje med unntak av forklaringer), så «de» i nynorsk tekst skal alltid ses
+        # på: det er nesten alltid bokmålets «de» (nynorsk «dei»). 2437 tekster på bokmål, 5 på nynorsk.
+        "de": "på nynorsk bare 2. person flertall, bokmål «dere», som Grep nesten aldri bruker; skal alltid ses på",
     },
     "nno": {},
 }
