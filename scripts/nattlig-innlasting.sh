@@ -289,8 +289,22 @@ kort_iri() {
   sed -e 's#http://psi.udir.no/ontologi/kl06/#u:#g' -e 's#http://psi.udir.no/ontologi/#udir:#g' \
       -e 's#http://psi.udir.no/kl06/#d:#g' -e 's#http://www.w3.org/2001/XMLSchema\##xsd:#g'
 }
+# Kjører spørringen eller skriptet til en kontroll: avvik "..." "..." "..." "$(kontroll sporr_alle "...")".
+# Kommandoerstatningen i argumentet stopper ikke skriptet når den feiler, og tom utdata ville sett ut som «ingen avvik».
+# Feiler kommandoen, merkes det i stedet, og avvik() melder kontrollen som feilet (se under).
+kontroll() { "$@" || : > "$ARBEID/kontroll-feilet"; }
+
 avvik() {  # overskrift forklaring kolonner(kommaseparert) csv-rader
   local n skille
+  # Kontrollen feilet: ikke «ingen avvik», men en advarsel og en markør i avviksfilen, slik at
+  # scripts/rapporter-avvik.sh lar issuen for kontrollen stå til den virker igjen.
+  if [ -f "$ARBEID/kontroll-feilet" ]; then
+    rm -f "$ARBEID/kontroll-feilet"
+    logg "$1: kontrollen feilet"
+    echo "::warning title=Kontroll feilet::$1. Issuen for kontrollen blir stående til den virker igjen."
+    printf '<!-- kontroll-feilet: %s -->\n' "$1" >> "$ARBEID/avvik.md"
+    return 0
+  fi
   n=$(printf '%s' "$4" | grep -c . || true)
   logg "$1: $n"
   printf '%s\n' "$4" | sed '/^$/d; s/^/    /'
@@ -308,7 +322,7 @@ avvik() {  # overskrift forklaring kolonner(kommaseparert) csv-rader
 # Datoer med urimelige årstall. Blanke noder vises via gyldighetsressursen i urn:graph:normalisert.
 avvik "Datoer med urimelig årstall" \
   "Årstall før 1990 eller etter 2100. Sannsynligvis en skrivefeil i Grep. 1970-01-01 og 2100-12-31 er sandkassens egne verdier for åpne ender og telles ikke." \
-  "Ressurs,Egenskap,Dato" "$(sporr_alle "$(cat <<EOF
+  "Ressurs,Egenskap,Dato" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT ?s ?p ?d WHERE {
   { GRAPH <$G_GREP> { ?s ?p ?d FILTER(!isBlank(?s)) } } UNION { GRAPH <$G_NORM> { ?s ?p ?d } }
@@ -322,7 +336,7 @@ EOF
 # IRI-en <…/gyldighet/S/REL/OBJ> svarer til u:gyldighet-REL-OBJ på S, og <…/S/REL/OBJ/N> til u:gyldighet-N-REL-OBJ.
 avvik "Gyldighet uten kobling" \
   "Gyldighetsinformasjon for en kobling som ikke finnes på ressursen. Ikke med i urn:graph:normalisert." \
-  "Ressurs,Gyldighetsegenskap" "$(sporr_alle "$(cat <<EOF
+  "Ressurs,Gyldighetsegenskap" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX udir: <http://psi.udir.no/ontologi/>
 SELECT ?s ?gp WHERE {
   GRAPH <$G_GREP> { ?s ?gp ?b FILTER(STRSTARTS(STR(?gp), "http://psi.udir.no/ontologi/kl06/gyldighet-")) }
@@ -339,7 +353,7 @@ EOF
 # STYRK-08-koblinger (ontologi/koblinger/styrk.csv) til programområder som ikke lenger finnes i Grep
 avvik "Kobling til ukjent programområde" \
   "Programområdet står i ontologi/koblinger/styrk.csv eller nus.csv, men finnes ikke i Grep-dataene. Fjern raden eller rett koden." \
-  "Programområde,Egenskap,Kode" "$(sporr_alle "$(cat <<EOF
+  "Programområde,Egenskap,Kode" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX udir: <http://psi.udir.no/ontologi/>
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 SELECT ?p ?e ?k WHERE {
@@ -352,26 +366,26 @@ EOF
 # Koblingene holdes oppdatert (scripts/sjekk-koblinger.py): koder SSB har tatt ut, og nye programområder i Grep
 avvik "Kode tatt ut av klassifikasjonen hos SSB" \
   "Koden står i ontologi/koblinger/styrk.csv eller nus.csv, men finnes ikke i versjonen av STYRK-08 eller NUS som gjelder i dag. Velg en ny kode, og kjør scripts/lag-styrk-ttl.py eller lag-nus-ttl.py på nytt." \
-  "Kode,Klassifikasjon,Programområde" "$("${PYTHON:-python3}" "$REPO/scripts/sjekk-koblinger.py" utgaatte-koder)"
+  "Kode,Klassifikasjon,Programområde" "$(kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-koblinger.py" utgaatte-koder)"
 avvik "Nye programområder som ikke er vurdert" \
   "Programområdet finnes i Grep, men står ikke i ontologi/koblinger/nus.csv (alle programområder) eller styrk.csv (programområder med yrkestittel). Legg til en rad, eventuelt med metoden «ingen»." \
-  "Programområde,Tittel,Mangler i" "$(FUSEKI_URL="$BASE" DATASET="$DATASET" "${PYTHON:-python3}" "$REPO/scripts/sjekk-koblinger.py" nye-programomraader)"
+  "Programområde,Tittel,Mangler i" "$(FUSEKI_URL="$BASE" DATASET="$DATASET" kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-koblinger.py" nye-programomraader)"
 avvik "Ny ESCO-versjon" \
   "ESCO har publisert en nyere versjon enn den sandkassen bygger på. Last ned (classification, ttl), og kjør scripts/lag-esco-ferdigheter-ttl.py og lag-esco-ttl.py på nytt. Skriptet viser hva som er endret." \
-  "Ny versjon,Sandkassen bruker,Nedlasting" "$("${PYTHON:-python3}" "$REPO/scripts/sjekk-koblinger.py" esco-versjon)"
+  "Ny versjon,Sandkassen bruker,Nedlasting" "$(kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-koblinger.py" esco-versjon)"
 
 # Udirs liste over verneverdige tradisjonshåndverksfag på udir.no mot merkelappen i Grep (scripts/sjekk-verneverdige.py).
 # Sammenligner på tittel blant publiserte programområder. 20.11.2026: 4 fag manglet merkelappen, 2 hadde den uten å stå på lista.
 avvik "Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike" \
   "Udir avgjør hvilke fag som er verneverdige tradisjonshåndverksfag, og lista står på udir.no (Små verneverdige fag, tilskudd lærebedrifter). I Grep skal de samme programområdene ha merkelappen d:verneverdig_tradisjonshaandverk. Et menneske bør avgjøre om lista eller Grep skal rettes." \
-  "Fag,Programområde,Avvik" "$(FUSEKI_URL="$BASE" DATASET="$DATASET" "${PYTHON:-python3}" "$REPO/scripts/sjekk-verneverdige.py")"
+  "Fag,Programområde,Avvik" "$(FUSEKI_URL="$BASE" DATASET="$DATASET" kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-verneverdige.py")"
 
 # u:bygger-paa fra en læreplan som gjelder i dag, til mål i en læreplan som ikke gjelder lenger.
 # «Gjelder» = et opplæringsfag har læreplanen som laereplan-referanse med gyldighet (N1) som omfatter dagens dato.
 # Én rad per par av læreplaner, med antall mål og ett eksempel. Tok 43 s i prod 12.11.2026.
 avvik "Bygger på læreplan som ikke gjelder" \
   "Kompetansemål i en læreplan som gjelder i dag, bygger på (u:bygger-paa) mål i en læreplan som ikke gjelder lenger. Stemmer for elever som hadde den gamle læreplanen, men blir feil for senere kull. Bør vurderes av de fagansvarlige. Oversikt: docs/avvik-bygger-paa.md." \
-  "Læreplan,Bygger på,Mål,Eksempel" "$(sporr_alle "$(cat <<EOF
+  "Læreplan,Bygger på,Mål,Eksempel" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -399,7 +413,7 @@ EOF
 # 03.12.2026: 19 rader, 0,5 s.
 avvik "Publisert peker på utgått" \
   "Et publisert objekt har en kobling som fortsatt gjelder, til noe som har status utgått. Enten skal koblingen avsluttes (gyldig til), eller så er det andre objektet satt som utgått for tidlig. «Gjelder til» er gyldigheten på koblingen, «-» betyr at den ikke har noen. Rettes i Grep." \
-  "Objekt,Egenskap,Utgåtte,Eksempel,Gjelder til" "$(sporr_alle "$(cat <<EOF
+  "Objekt,Egenskap,Utgåtte,Eksempel,Gjelder til" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 PREFIX st: <https://data.udir.no/kl06/v201906/status/status_>
@@ -421,7 +435,7 @@ EOF
 # 03.12.2026: 62 koblinger, 0,9 s.
 avvik "Kobling gjelder lenger enn det den peker på" \
   "Koblingen har gyldighet til en dato etter at det den peker på, sluttet å gjelde (gyldig til). Enten skal koblingen avsluttes tidligere, eller så er gyldig til på det andre objektet feil. Rettes i Grep." \
-  "Objekt,Egenskap,Koblinger,Eksempel,Koblingen gjelder til,Eksempelet gjelder til" "$(sporr_alle "$(cat <<EOF
+  "Objekt,Egenskap,Koblinger,Eksempel,Koblingen gjelder til,Eksempelet gjelder til" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -439,7 +453,7 @@ EOF
 # Verdier som N3 ikke kunne gjøre om (rekkevidden er typet, men verdien passer ikke formatet)
 avvik "Verdier med feil format" \
   "Egenskapen skal være dato eller tall, men verdien passer ikke formatet. Står som tekst." \
-  "Ressurs,Egenskap,Verdi" "$(sporr_alle "$(cat <<EOF
+  "Ressurs,Egenskap,Verdi" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT ?r ?p ?v WHERE {
@@ -459,7 +473,7 @@ EOF
 # 03.12.2026: 110 rader, 2,5 s.
 avvik "Mellomrom først eller sist i tittel" \
   "Tittel, kortform eller yrkestittel på et publisert objekt begynner eller slutter med mellomrom (vist som ␣). Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når tittelen settes sammen med annen tekst. Rettes i Grep." \
-  "Kode,Type,Egenskap,Språk,Verdi" "$(sporr_alle "$(cat <<EOF
+  "Kode,Type,Egenskap,Språk,Verdi" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 SELECT ?k ?type (GROUP_CONCAT(?e; separator=" og ") AS ?egenskaper) ?spraak ?vis WHERE {
@@ -485,7 +499,7 @@ EOF
 # 03.12.2026: 18 rader, 8 s.
 avvik "Bokmål og nynorsk blandet" \
   "Teksten er merket bokmål, men har ord som bare finnes på nynorsk, eller omvendt. Enten er teksten lagt på feil målform, eller så er den ikke oversatt helt. Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk." \
-  "Kode,Egenskap,Merket som,Ord,Utdrag" "$(sporr_alle "$(cat <<EOF
+  "Kode,Egenskap,Merket som,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 SELECT ?k ?e ?sprak ?ord ?utdrag WHERE {
@@ -508,7 +522,7 @@ EOF
 # endrer seg, slik at ontologien kan oppdateres. Alle ga tomt svar 17.11.2026, på til sammen omtrent 7 s.
 avvik "Egenskap mangler i ontologien" \
   "Grep bruker en egenskap som ikke står i ontologi/grep.ttl. Legg den inn med navn, forklaring, domene og rekkevidde (se docs/ontologi/oversikt.md#hvordan-den-er-bygd). Er den en datatype som dato eller tall, gjør N3 om verdiene når rekkevidden er satt." \
-  "Egenskap,Brukt,Eksempel" "$(sporr_alle "$(cat <<EOF
+  "Egenskap,Brukt,Eksempel" "$(kontroll sporr_alle "$(cat <<EOF
 SELECT ?p (COUNT(*) AS ?antall) (SAMPLE(?s) AS ?eksempel) WHERE {
   GRAPH <$G_GREP> { ?s ?p ?o }
   FILTER(?p != <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>
@@ -520,7 +534,7 @@ EOF
 
 avvik "Ny type i dataene" \
   "Grep bruker en type som ikke er koblet til noen klasse i ontologi/grep.ttl. Ressursene får da ingen typer fra ontologien (R1), ingen revisjon (R3) og ingen plass i begrepssystemene (R4). Legg inn klassen og typekoblingen i grep.ttl, og vurder overbegrep og revisjon i udir.ttl." \
-  "Type,Ressurser,Eksempel" "$(sporr_alle "$(cat <<EOF
+  "Type,Ressurser,Eksempel" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?t (COUNT(?s) AS ?antall) (SAMPLE(?s) AS ?eksempel) WHERE {
   { SELECT DISTINCT ?t WHERE { GRAPH <$G_GREP> { ?x a ?t } } }
@@ -532,7 +546,7 @@ EOF
 
 avvik "Kobling uten motpart" \
   "Egenskapen er merket som motsatt av en annen (owl:inverseOf i ontologi/grep.ttl), men koblingen finnes bare i én retning i Grep. Sannsynligvis en feil i Grep. Er det tilsiktet, må owl:inverseOf tas ut av ontologien." \
-  "Egenskap,Motsatt egenskap,Uten motpart,Eksempel" "$(sporr_alle "$(cat <<EOF
+  "Egenskap,Motsatt egenskap,Uten motpart,Eksempel" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 SELECT ?p ?motsatt (COUNT(*) AS ?antall) (CONCAT(STR(SAMPLE(?s)), " -> ", STR(SAMPLE(?o))) AS ?eksempel) WHERE {
   GRAPH <$G_ONTOLOGI> { ?p owl:inverseOf ?motsatt }

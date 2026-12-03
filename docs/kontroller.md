@@ -14,6 +14,9 @@ Issuen tildeles repo-eieren, som får varsel. Den oppdateres og kommenteres bare
 endrer seg, og lukkes når kontrollen ikke lenger finner noe. Avvikene står også i sammendraget for kjøringen i
 GitHub Actions. Det er `scripts/rapporter-avvik.sh` som gjør dette.
 
+Feiler spørringen eller skriptet i en kontroll, meldes ikke «ingen avvik». Kjøringen får en gul advarsel
+(«Kontroll feilet»), sammendraget lister kontrollen, og issuen for den blir stående uendret til kontrollen virker igjen.
+
 Admin-siden i SPARQL Workbench (`/admin/avvik`) viser de samme issuene.
 
 ## Kontrollene
@@ -77,9 +80,12 @@ Legg til et kall til `avvik` i `scripts/nattlig-innlasting.sh`, ved siden av de 
 ```bash
 avvik "Navn på kontrollen" \
   "Forklaring: hva som er funnet, og hva et menneske bør gjøre." \
-  "Kolonne 1,Kolonne 2" "$(sporr_alle "SELECT ...")"
+  "Kolonne 1,Kolonne 2" "$(kontroll sporr_alle "SELECT ...")"
 ```
 
 Det siste argumentet er CSV-rader, én per funn, fra en SPARQL-spørring eller et skript. Ingen rader betyr ingen
-avvik. Navnet blir tittelen på issuen, så det bør ikke endres senere: da lukkes den gamle issuen og en ny
+avvik. `kontroll` foran kommandoen gjør at en feil meldes som feilet kontroll, ikke som ingen avvik. Bruk den også
+for skript, for eksempel `$(kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-verneverdige.py")`. Komma i verdiene
+deler kolonnene. Tegn utenfor ASCII i spørringen bør skrives som escapes (backslash, u og tegnkoden), fordi Git Bash
+på Windows ødelegger dem i curl-argumentet. Navnet blir tittelen på issuen, så det bør ikke endres senere: da lukkes den gamle issuen og en ny
 opprettes. `scripts/rapporter-avvik.sh` trenger ingen endring. Legg også kontrollen inn i tabellene over.

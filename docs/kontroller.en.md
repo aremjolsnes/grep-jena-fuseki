@@ -14,6 +14,9 @@ The issue is assigned to the repository owner, who is notified. It is only updat
 deviations in its check change, and is closed when the check no longer finds anything. The deviations are also in
 the summary for the run in GitHub Actions. This is done by `scripts/rapporter-avvik.sh`.
 
+If the query or script in a check fails, it is not reported as «no deviations». The run gets a yellow warning
+(«Kontroll feilet», check failed), the summary lists the check, and its issue is left unchanged until the check works again.
+
 The admin page in SPARQL Workbench (`/admin/avvik`) shows the same issues.
 
 ## The checks
@@ -78,9 +81,13 @@ Add a call to `avvik` in `scripts/nattlig-innlasting.sh`, next to the others:
 ```bash
 avvik "Navn på kontrollen" \
   "Explanation: what was found, and what a person should do." \
-  "Column 1,Column 2" "$(sporr_alle "SELECT ...")"
+  "Column 1,Column 2" "$(kontroll sporr_alle "SELECT ...")"
 ```
 
 The last argument is CSV rows, one per finding, from a SPARQL query or a script. No rows means no deviations.
+`kontroll` in front of the command makes a failure count as a failed check, not as no deviations. Use it for
+scripts too, for example `$(kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-verneverdige.py")`. Commas in values
+split the columns. Non-ASCII characters in the query should be written as escapes (backslash, u and the character
+code), because Git Bash on Windows breaks them in the curl argument.
 The name becomes the title of the issue, so it should not be changed later: the old issue is then closed and a
 new one created. `scripts/rapporter-avvik.sh` needs no change. Also add the check to the tables above.

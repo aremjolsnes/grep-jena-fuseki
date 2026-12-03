@@ -8,7 +8,9 @@
 #     repo-eieren (som da får varsel),
 #   - oppdaterer og kommenterer en issue bare når avvikene i den kontrollen har endret seg siden sist
 #     (ingen e-post hver natt for det samme),
-#   - lukker issuen for en kontroll som ikke lenger finner noe.
+#   - lukker issuen for en kontroll som ikke lenger finner noe,
+#   - lar issuen stå når kontrollen feilet (markøren «<!-- kontroll-feilet: Navn -->» fra nattlig-innlasting.sh),
+#     og viser det som en advarsel.
 # En ny kontroll i nattlig-innlasting.sh får dermed sin egen issue uten endringer her.
 # Finnes ikke filen, ble innlastingen hoppet over, og ingenting gjøres.
 #
@@ -41,22 +43,36 @@ trap 'rm -rf "$MAPPE"' EXIT
 
 # Del avviksfilen i ett avsnitt per kontroll: avsnitt-1.md, avsnitt-2.md, ...
 awk -v mappe="$MAPPE" '
+  /^<!-- kontroll-feilet: / { next }
   /^### / { n++ }
   n > 0   { print > (mappe "/avsnitt-" n ".md") }
 ' "$FIL"
 
-# Åpne avviksissues: «nummer<TAB>tittel» per linje
-if [ "$TORRKJORING" = "1" ]; then
+# Kontroller som feilet: issuene deres skal verken oppdateres eller lukkes
+sed -n 's/^<!-- kontroll-feilet: \(.*\) -->$/\1/p' "$FIL" > "$MAPPE/feilet.txt"
+sed "s/^/$PREFIKS/" "$MAPPE/feilet.txt" > "$MAPPE/feilet-titler.txt"
+HAR_AVVIK=0
+grep -q '^### ' "$FIL" && HAR_AVVIK=1
+
+# Åpne avviksissues: «nummer<TAB>tittel» per linje. Ved tørrkjøring leses de også (det endrer ingenting),
+# hvis gh er logget inn, slik at det går an å se hva som ville blitt oppdatert og lukket.
+if [ "$TORRKJORING" = "1" ] && ! gh auth status >/dev/null 2>&1; then
   : > "$MAPPE/apne.tsv"
 else
-  gh label create "$ETIKETT" --color d93f0b \
-    --description "Avvik i Grep-dataene fra den nattlige innlastingen" --force >/dev/null
+  if [ "$TORRKJORING" != "1" ]; then
+    gh label create "$ETIKETT" --color d93f0b \
+      --description "Avvik i Grep-dataene fra den nattlige innlastingen" --force >/dev/null
+  fi
   gh issue list --state open --label "$ETIKETT" --limit 200 --json number,title \
     --jq '.[] | "\(.number)\t\(.title)"' > "$MAPPE/apne.tsv"
 fi
 
-if [ -s "$FIL" ]; then
-  { echo "## Avvik i Grep-dataene"; echo; cat "$FIL"; } >> "$SAMMENDRAG"
+if [ -s "$MAPPE/feilet.txt" ]; then
+  { echo "## Kontroller som feilet"; echo; sed 's/^/- /' "$MAPPE/feilet.txt"; echo
+    echo "Issuene for disse er ikke endret."; echo; } >> "$SAMMENDRAG"
+fi
+if [ "$HAR_AVVIK" = 1 ]; then
+  { echo "## Avvik i Grep-dataene"; echo; grep -v '^<!-- kontroll-feilet: ' "$FIL"; } >> "$SAMMENDRAG"
   echo "::warning title=Avvik i Grep-dataene::Innlastingen fant avvik i dataene. Se issuene med etiketten «$ETIKETT» og sammendraget for kjøringen."
 else
   { echo "## Avvik i Grep-dataene"; echo; echo "Ingen avvik."; } >> "$SAMMENDRAG"
@@ -87,8 +103,8 @@ for AVSNITT in "$MAPPE"/avsnitt-*.md; do
   elif [ "$(gh issue view "$NR" --json body --jq .body | tr -d '\r')" != "$(cat "$BESKRIVELSE")" ]; then
     echo "Avvikene i «$NAVN» har endret seg. Oppdaterer og kommenterer issue #$NR."
     gh_ issue edit "$NR" --body-file "$BESKRIVELSE"
-    { echo "Avvikene har endret seg i [kjøringen]($KJORING):"; echo; cat "$AVSNITT"; } \
-      | gh_ issue comment "$NR" --body-file -
+    { echo "Avvikene har endret seg i [kjøringen]($KJORING):"; echo; cat "$AVSNITT"; } > "$MAPPE/kommentar.md"
+    gh_ issue comment "$NR" --body-file "$MAPPE/kommentar.md"
   else
     echo "Avvikene i «$NAVN» er de samme som i issue #$NR. Ingen ny kommentar."
   fi
@@ -98,7 +114,9 @@ done
 # Kontroller som ikke lenger finner noe
 while IFS=$'\t' read -r NR TITTEL; do
   [ -n "$NR" ] || continue
-  if ! grep -Fxq "$TITTEL" "$MAPPE/funnet.txt"; then
+  if grep -Fxq "$TITTEL" "$MAPPE/feilet-titler.txt"; then
+    echo "Kontrollen «${TITTEL#"$PREFIKS"}» feilet. Lar issue #$NR stå."
+  elif ! grep -Fxq "$TITTEL" "$MAPPE/funnet.txt"; then
     echo "Ingen avvik lenger i «${TITTEL#"$PREFIKS"}». Lukker issue #$NR."
     gh_ issue close "$NR" --comment "Ingen avvik i [kjøringen]($KJORING). Lukker."
   fi
@@ -113,4 +131,4 @@ if [ "$TORRKJORING" != "1" ]; then
   done
 fi
 
-[ -s "$FIL" ] || echo "Ingen avvik."
+[ "$HAR_AVVIK" = 1 ] || echo "Ingen avvik."
