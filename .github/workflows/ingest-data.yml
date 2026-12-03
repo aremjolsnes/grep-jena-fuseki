@@ -19,6 +19,7 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 120 # Vanligvis rundt 20 min. Sikkerhetsnett: en jobb som henger, blokkerer ellers køen i 6 timer
     permissions:
       contents: read
       issues: write # scripts/rapporter-avvik.sh oppretter, kommenterer og lukker én avviksissue per kontroll

@@ -44,6 +44,9 @@ AUTH=(-u "$FUSEKI_USER:$FUSEKI_PASSWORD")
 # Nye forsøk ved forbigående feil (tidsavbrudd, 5xx). Fly-proxyen har gitt 502 midt i en PUT (2026-11-06).
 # Trygt fordi alle kallene kan gjentas: PUT erstatter grafen, og reglene gir samme resultat to ganger.
 RETRY=(--retry 3 --retry-delay 15 --retry-connrefused)
+# Nedlasting fra Udir: avbryt hvis den står (under 10 kB/s i 60 s) eller tar over 10 min, og prøv på nytt.
+# 03.12.2026 hang nedlastingen av dumpen i over en time uten grense og blokkerte køen.
+NEDLASTING=(--speed-limit 10000 --speed-time 60 --max-time 600)
 
 G_GREP="urn:graph:grep"
 G_GREP_NY="urn:graph:grep-ny"   # mellomgraf under innlasting (se steg 4)
@@ -103,9 +106,9 @@ done
 last_ned_dump() {
   [ -f "$ARBEID/dump.zip" ] && return 0
   logg "Laster ned JSON-LD-dump ..."
-  curl -sS "${RETRY[@]}" --fail -L "https://data.udir.no/kl06/v201906/dump/jsonld" -o "$ARBEID/dump.zip"
+  curl -sS "${RETRY[@]}" "${NEDLASTING[@]}" --fail -L "https://data.udir.no/kl06/v201906/dump/jsonld" -o "$ARBEID/dump.zip"
 }
-ENDRINGER=$(curl -sS "${RETRY[@]}" --fail "https://data.udir.no/kl06/v201906/endringer?antall=1")
+ENDRINGER=$(curl -sS "${RETRY[@]}" --max-time 60 --fail "https://data.udir.no/kl06/v201906/endringer?antall=1")
 SISTE_ID=$(printf '%s' "$ENDRINGER" | grep -oE '"endrings-id":\s*"[^"]+"' | head -n 1 | cut -d'"' -f4 || true)
 # Udirs tidspunkt for siste endring, i norsk lokal tid uten tidssone (slik API-et gir det).
 # Brøkdelen av sekundet kuttes. Tomt hvis API-et ikke ga noe gyldig.
