@@ -519,6 +519,39 @@ SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CO
 EOF
 )")"
 
+# Grav aksent der det skal være akutt: «idè» for «idé», «èn» for «én». Grav aksent brukes nesten ikke i norsk.
+# è, ì og ù flagges overalt. ò flagges bare utenfor nynorsk, fordi Nynorskordboka har ò i tillatte former (òg, ròte,
+# hòl, fòr); default er utelatt for ò, fordi den ofte er en kopi av nno. à er utelatt (à som i «4 à 5» er riktig).
+# Samme utvalg som mellomromskontrollen: ikke utgått, ikke LK06. Én rad per kode og ord.
+# Tegnene står som escapes, så spørringen er ren ASCII. 03.12.2026: idè (BLDV101, BLD5Z02, KV983) og èn (5 koder).
+avvik "Grav aksent der det skal være akutt" \
+  "Et ord har grav aksent (è) der norsk har akutt (é), for eksempel «idè» for «idé» og «èn» for «én». Nynorske former med ò som Nynorskordboka tillater (òg, ròte, hòl), er ikke med. Rettes i Grep." \
+  "Kode,Egenskap,Språk,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
+PREFIX u: <http://psi.udir.no/ontologi/kl06/>
+PREFIX udir: <http://psi.udir.no/ontologi/>
+SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?ord (SAMPLE(?vis) AS ?utdrag) WHERE {
+  GRAPH <$G_GREP> {
+    ?s ?p ?t
+    FILTER(isLiteral(?t) && DATATYPE(?t) IN (<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString>, <http://www.w3.org/2001/XMLSchema#string>))
+    FILTER(REGEX(STR(?t), "[\u00E8\u00EC\u00F9\u00C8\u00CC\u00D9\u00F2\u00D2]"))
+    FILTER NOT EXISTS { ?s u:status <https://data.udir.no/kl06/v201906/status/status_utgaatt> }
+    OPTIONAL { ?s u:kode ?kode }
+  }
+  FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
+  BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
+  BIND(IF(?spraak IN ("nob", "eng", "sme", "-"), "[\u00E8\u00EC\u00F9\u00C8\u00CC\u00D9\u00F2\u00D2]", "[\u00E8\u00EC\u00F9\u00C8\u00CC\u00D9]") AS ?klasse)
+  BIND(CONCAT("[^ ,.;:!?()\u0022]*", ?klasse, "[^ ,.;:!?()\u0022]*") AS ?ordmonster)
+  BIND(REPLACE(REPLACE(STR(?t), "<[^>]*>", " "), "[\u000A\u000D\u0009\u0022]", " ") AS ?linje)
+  FILTER(REGEX(?linje, ?klasse))
+  BIND(REPLACE(?linje, CONCAT("^.*?(", ?ordmonster, ").*\$"), "\$1", "s") AS ?ord)
+  BIND(REPLACE(?linje, CONCAT("^.*?(.{0,30})(", ?ordmonster, ")(.{0,30}).*\$"), "\u2026\$1\$2\$3\u2026", "s") AS ?utdrag0)
+  BIND(REPLACE(?utdrag0, ",", "\u201A") AS ?vis)
+  BIND(COALESCE(?kode, STR(?s)) AS ?k)
+  BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
+} GROUP BY ?k ?ord ORDER BY ?k ?ord
+EOF
+)")"
+
 # Bokmål og nynorsk blandet: tekster merket nynorsk (nno) med ord som kjennetegner bokmål, og omvendt. Ordene står i
 # ontologi/maalform-ord.tsv og er funnet i Grep-dataene selv av scripts/lag-maalform-ord.py: ord som er vanlige i den ene
 # målformen og nesten aldri forekommer i den andre (ord som brukes i begge, som «fag» og «mellom», faller bort).
