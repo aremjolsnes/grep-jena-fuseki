@@ -36,6 +36,7 @@ Rekkefølgen er den samme som i `scripts/nattlig-innlasting.sh`.
 | Kobling gjelder lenger enn det den peker på | Koblinger der gyldig til er senere enn gyldig til på objektet de peker på. | Avslutt koblingen tidligere, eller rett gyldig til på det andre objektet. |
 | Bygger på læreplan som ikke gjelder | Kompetansemål i en læreplan som gjelder i dag, som bygger på (`u:bygger-paa`) mål i en læreplan som ikke gjelder lenger. Én rad per par av læreplaner. | Vurderes av de fagansvarlige. Se [avvik-bygger-paa.md](avvik-bygger-paa.md). |
 | Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike | Lista over verneverdige tradisjonshåndverksfag på udir.no mot merkelappen `d:verneverdig_tradisjonshaandverk` i Grep (`scripts/sjekk-verneverdige.py`). | Et menneske avgjør om lista eller Grep skal rettes. |
+| Endringsloggen stemmer ikke med dataene | Endringer fra de siste 30 dagene i [endringsloggen](https://data.udir.no/kl06/v201906/endringer) der dataene ikke viser det kommentaren sier (`scripts/sjekk-endringslogg.py`). Kjenner igjen engelsk, nordsamisk og nynorsk tittel, ISO-kode, «settes utgått», merkelapp for verneverdige fag, koblinger til opplæringsfag og programområder, rettet årstall og nye objekter. Andre kommentarer sjekkes bare for at objektet finnes. Bare den nyeste endringen av hvert slag per objekt teller. | Rett i Grep, eller vurder om kommentaren er unøyaktig. |
 
 ### Koblingene til STYRK-08, NUS og ESCO
 

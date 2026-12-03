@@ -383,6 +383,12 @@ avvik "Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike" \
   "Udir avgjør hvilke fag som er verneverdige tradisjonshåndverksfag, og lista står på udir.no (Små verneverdige fag, tilskudd lærebedrifter). I Grep skal de samme programområdene ha merkelappen d:verneverdig_tradisjonshaandverk. Et menneske bør avgjøre om lista eller Grep skal rettes." \
   "Fag,Programområde,Avvik" "$(FUSEKI_URL="$BASE" DATASET="$DATASET" kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-verneverdige.py")"
 
+# Endringsloggen hos Udir mot dataene (scripts/sjekk-endringslogg.py): står det kommentaren sier, faktisk i dataene?
+# Bare de siste 30 dagene, og bare endringer som er med i dumpen som nettopp ble lastet inn (UDIR_TIDSPUNKT).
+avvik "Endringsloggen stemmer ikke med dataene" \
+  "Endringsloggen hos Udir sier at noe er gjort, men det står ikke slik i dataene. Kommentarene som kjennes igjen, er lagt til eller rettet engelsk/nordsamisk/nynorsk tittel, ISO-kode, settes utgått, merkelapp for verneverdige fag, koblinger til opplæringsfag og programområder, rettet årstall og nye objekter. Bare endringer fra de siste 30 dagene. Kan også bety at kommentaren er unøyaktig." \
+  "Kode,Endret,Kommentar,Avvik" "$(FUSEKI_URL="$BASE" DATASET="$DATASET" ENDRET_HOS_UDIR="$UDIR_TIDSPUNKT" kontroll "${PYTHON:-python3}" "$REPO/scripts/sjekk-endringslogg.py")"
+
 # u:bygger-paa fra en læreplan som gjelder i dag, til mål i en læreplan som ikke gjelder lenger.
 # «Gjelder» = et opplæringsfag har læreplanen som laereplan-referanse med gyldighet (N1) som omfatter dagens dato.
 # Én rad per par av læreplaner, med antall mål og ett eksempel. Tok 43 s i prod 12.11.2026.
