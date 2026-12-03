@@ -84,7 +84,7 @@ ikke noe Udir har vedtatt. Prinsippene:
   oppdaget.
 
 En endring i dataene, for eksempel en ny egenskap eller en ny type i Grep, gjør at ontologien må oppdateres. Den
-nattlige innlastingen sjekker dette og melder det i issuen «Avvik i Grep-dataene» i repoet. Den melder egenskaper
+nattlige innlastingen sjekker dette og melder det som issues med etiketten `avvik` i repoet, én per kontroll. Den melder egenskaper
 som mangler i ontologien, typer som ikke er koblet til en klasse, og koblinger uten motpart for egenskaper merket
 som motsatte. Spørringene står under
 [Bruke ontologien i spørringer](sporringer.md#kontrollere-dataene-mot-ontologien).

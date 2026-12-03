@@ -1,0 +1,68 @@
+# Checks of the Grep data
+
+*[Norsk](kontroller.md)*
+
+After each load, `scripts/nattlig-innlasting.sh` runs a number of checks on the data. They find things a person
+should look at, but do not stop the load. Deviations are fixed in Grep (production), or in the sandbox's own files
+when those are out of date, and disappear after the next load.
+
+## How deviations are reported
+
+Each check that finds something gets its own issue in the repository, **«Avvik: name of the check»** (deviation),
+with the label [`avvik`](https://github.com/aremjolsnes/grep-jena-fuseki/issues?q=is%3Aissue+is%3Aopen+label%3Aavvik).
+The issue is assigned to the repository owner, who is notified. It is only updated and commented on when the
+deviations in its check change, and is closed when the check no longer finds anything. The deviations are also in
+the summary for the run in GitHub Actions. This is done by `scripts/rapporter-avvik.sh`.
+
+The admin page in SPARQL Workbench (`/admin/avvik`) shows the same issues.
+
+## The checks
+
+The names are in Norwegian, as they appear in the issue titles. The order is the same as in
+`scripts/nattlig-innlasting.sh`.
+
+### The data in Grep
+
+| Check | What it finds | What to do |
+| --- | --- | --- |
+| Datoer med urimelig årstall (dates with an unreasonable year) | Dates before 1990 or after 2100. 1970-01-01 and 2100-12-31 are the sandbox's own values for open ends and are not counted. | Probably a typo. Fixed in Grep. |
+| Gyldighet uten kobling (validity without a link) | Validity information for a link the resource does not have. It is not included in `urn:graph:normalisert` (N1). | Fixed in Grep. |
+| Verdier med feil format (values in the wrong format) | Properties that should be a date or a number (the range in the ontology), where the value does not fit the format. N3 leaves them as text. Shows at most 200. | Fixed in Grep. |
+| Bygger på læreplan som ikke gjelder (builds on a curriculum no longer in force) | Competence aims in a curriculum in force today that build on (`u:bygger-paa`) aims in a curriculum no longer in force. One row per pair of curricula. | Assessed by those responsible for the subjects. See [avvik-bygger-paa.md](avvik-bygger-paa.md) (Norwegian). |
+| Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike (traditional crafts worthy of preservation: udir.no and Grep differ) | The list of traditional crafts worthy of preservation on udir.no against the tag `d:verneverdig_tradisjonshaandverk` in Grep (`scripts/sjekk-verneverdige.py`). | A person decides whether the list or Grep should be fixed. |
+
+### The links to STYRK-08, NUS and ESCO
+
+These check the sandbox's own links in `ontologi/koblinger/` (`scripts/sjekk-koblinger.py` for the last three).
+
+| Check | What it finds | What to do |
+| --- | --- | --- |
+| Kobling til ukjent programområde (link to an unknown programme area) | Programme areas in `styrk.csv` or `nus.csv` that do not exist in the Grep data. | Remove the row or fix the code. |
+| Kode tatt ut av klassifikasjonen hos SSB (code removed from the classification by SSB) | Codes in `styrk.csv` or `nus.csv` that do not exist in the version of STYRK-08 or NUS in force today. | Choose a new code and run `scripts/lag-styrk-ttl.py` or `lag-nus-ttl.py` again. |
+| Nye programområder som ikke er vurdert (new programme areas not assessed) | Programme areas in Grep missing from `nus.csv` (all) or `styrk.csv` (those with an occupational title). | Add a row, if need be with the method «ingen» (none). |
+| Ny ESCO-versjon (new ESCO version) | ESCO has published a newer version than the one the sandbox is built on. | Download it and run `scripts/lag-esco-ferdigheter-ttl.py` and `lag-esco-ttl.py` again. |
+
+### The ontology against the data
+
+These catch when Grep has changed and `ontologi/grep.ttl` must follow. See
+[Using the ontology in queries](ontologi/sporringer.en.md#checking-the-data-against-the-ontology).
+
+| Check | What it finds | What to do |
+| --- | --- | --- |
+| Egenskap mangler i ontologien (property missing in the ontology) | Properties in Grep that are not in `ontologi/grep.ttl`. | Add it with name, description, domain and range. |
+| Ny type i dataene (new type in the data) | Types in Grep not linked to any class. The resources then get no types (R1), revision (R3) or place in the concept schemes (R4). | Add the class and the type link to `grep.ttl`, and consider broader concept and revision in `udir.ttl`. |
+| Kobling uten motpart (link without a counterpart) | Links marked `owl:inverseOf` that exist in only one direction in Grep. | Probably an error in Grep. If it is intended, `owl:inverseOf` is removed from the ontology. |
+
+## Adding a new check
+
+Add a call to `avvik` in `scripts/nattlig-innlasting.sh`, next to the others:
+
+```bash
+avvik "Navn på kontrollen" \
+  "Explanation: what was found, and what a person should do." \
+  "Column 1,Column 2" "$(sporr_alle "SELECT ...")"
+```
+
+The last argument is CSV rows, one per finding, from a SPARQL query or a script. No rows means no deviations.
+The name becomes the title of the issue, so it should not be changed later: the old issue is then closed and a
+new one created. `scripts/rapporter-avvik.sh` needs no change. Also add the check to the tables above.

@@ -2,7 +2,8 @@
 
 Driftsdokumentasjon. Brukerveiledning for endepunktet ligger i [docs/bruk.md](docs/bruk.md). Ontologien er
 dokumentert i [docs/ontologi/](docs/ontologi/oversikt.md), og koblingene til STYRK-08, ESCO, NUS og ISCED i
-[docs/koblinger/](docs/koblinger/oversikt.md).
+[docs/koblinger/](docs/koblinger/oversikt.md). Kontrollene av dataene etter hver innlasting står i
+[docs/kontroller.md](docs/kontroller.md).
 
 En uoffisiell kopi av Grep-dataene (læreplandata fra Udir) i Apache Jena Fuseki, med en Grep-ontologi
 lagt ved. Formålet er å eksperimentere med ontologi og kunnskapsgraf uten å røre Udirs produksjonsendepunkt
@@ -65,7 +66,7 @@ named graphs. Den lagrede default graph er usynlig og skal være tom.
 | `fly.toml` | Fly-app: volum, VM (shared-cpu-2x, 4 GB), stopp ved inaktivitet. **Ingen hemmeligheter her.** |
 | `scripts/nattlig-innlasting.sh` | Innlastingen, som kan testes lokalt (se under) |
 | `scripts/komprimer.sh` | Komprimerer TDB2-databasen i prod via `flyctl ssh` (admin-API-et er bare åpent fra localhost) |
-| `scripts/rapporter-avvik.sh` | Gjør avvik i dataene om til en GitHub-issue og et sammendrag for kjøringen |
+| `scripts/rapporter-avvik.sh` | Gjør avvik i dataene om til én GitHub-issue per kontroll og et sammendrag for kjøringen |
 | `scripts/sjekk-koblinger.py` | Avvikskontroller for koblingene: koder SSB har tatt ut, programområder som ikke er vurdert, ny ESCO-versjon |
 | `scripts/sjekk-verneverdige.py` | Avvikskontroll: lista over verneverdige tradisjonshåndverksfag på udir.no mot merkelappen i Grep |
 | `sparql/normalisering/*.ru` | Normaliseringsreglene (fase 2), kjøres i alfabetisk rekkefølge: `01-gyldighet` (N1), `02-datatyper` (N3), `03-perioder` (N4), `04-titler` (N5) |
@@ -103,10 +104,12 @@ named graphs. Den lagrede default graph er usynlig og skal være tom.
   tradisjonshåndverksfag på udir.no mot merkelappen i Grep, og tre kontroller av ontologien mot
   dataene: egenskaper som mangler i `ontologi/grep.ttl`, nye typer uten klasse, og koblinger uten motpart for
   egenskaper merket `owl:inverseOf`. De tre siste forteller når Grep har endret seg og ontologien må følge etter. `nattlig-innlasting.sh` skriver dem
-  til `AVVIK_FIL`, og `scripts/rapporter-avvik.sh` lager issuen **«Avvik i Grep-dataene»**. Den tildeles
-  repo-eieren, som får varsel. Issuen kommenteres bare når avvikene endrer seg og lukkes når de er borte.
+  til `AVVIK_FIL`, og `scripts/rapporter-avvik.sh` lager én issue per kontroll, **«Avvik: Navn på kontrollen»**, med
+  etiketten `avvik`. En ny kontroll får sin egen issue uten endringer i skriptet. Issuen tildeles
+  repo-eieren, som får varsel. Den kommenteres bare når avvikene i kontrollen endrer seg og lukkes når de er borte.
   Avvikene står også i sammendraget for kjøringen i Actions, med en gul advarsel. Avvik rettes i Grep (prod)
   og forsvinner da etter neste innlasting. Test lokalt med `TORRKJORING=1 bash scripts/rapporter-avvik.sh avvik.md`.
+  Alle kontrollene: [docs/kontroller.md](docs/kontroller.md).
 - **Hvorfor mellomgraf:** en `PUT` rett til `urn:graph:grep` leser den første bufferen og sletter så den gamle
   grafen før den leser mer. På en nystartet maskin tar det over 30 sekunder, og da bryter Fly-proxyen forbindelsen
   (502, 07.11.2026). `MOVE` er ett kall uten innhold å sende, og én transaksjon. Det prøves ikke på nytt

@@ -90,8 +90,8 @@ d:ADI2001 udir:gyldighet <…/gyldighet/ADI2001/opplaeringsfag/ADI2Z01> .
 - Funn: to koblinger har feil årstall i `gyldig-fra` i dumpen, MAT1106–MAT1Z10 (`0209-08-01`) og
   PSP6092–PSP1Z04 (`2626-01-01`). Feilen står på begge sider av koblingen, altså fire verdier. Rettet i prod
   2026-11-06, og rettelsen kommer med i dumpen natt til 2026-11-07.
-- Avvik i dataene (urimelige årstall, gyldighet uten kobling, verdier med feil format) rapporteres i issuen
-  «Avvik i Grep-dataene» via `scripts/rapporter-avvik.sh`. Se README-filen.
+- Avvik i dataene (urimelige årstall, gyldighet uten kobling, verdier med feil format) rapporteres som én issue
+  per kontroll (etiketten `avvik`) via `scripts/rapporter-avvik.sh`. Se README-filen.
 
 ### N2: Status til PSI ❌ (fjernet 2026-11-08)
 

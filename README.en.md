@@ -2,7 +2,8 @@
 
 Operations documentation. The user guide for the endpoint is in [docs/bruk.en.md](docs/bruk.en.md). The ontology is
 documented in [docs/ontologi/](docs/ontologi/oversikt.en.md), and the links to STYRK-08, ESCO, NUS and ISCED in
-[docs/koblinger/](docs/koblinger/oversikt.en.md).
+[docs/koblinger/](docs/koblinger/oversikt.en.md). The checks of the data after each load are in
+[docs/kontroller.en.md](docs/kontroller.en.md).
 
 An unofficial copy of the Grep data (curriculum data from Udir, the Norwegian Directorate for Education and Training)
 in Apache Jena Fuseki, with a Grep ontology added. The purpose is to experiment with an ontology and a knowledge graph
@@ -65,7 +66,7 @@ named graphs. The stored default graph is invisible and should be empty.
 | `fly.toml` | Fly app: volume, VM (shared-cpu-2x, 4 GB), stop when inactive. **No secrets here.** |
 | `scripts/nattlig-innlasting.sh` | The loading, which can be tested locally (see below) |
 | `scripts/komprimer.sh` | Compacts the TDB2 database in production via `flyctl ssh` (the admin API is only open from localhost) |
-| `scripts/rapporter-avvik.sh` | Turns deviations in the data into a GitHub issue and a summary for the run |
+| `scripts/rapporter-avvik.sh` | Turns deviations in the data into one GitHub issue per check and a summary for the run |
 | `scripts/sjekk-koblinger.py` | Deviation checks for the links: codes SSB has removed, programme areas that have not been assessed, a new ESCO version |
 | `scripts/sjekk-verneverdige.py` | Deviation check: the list of traditional crafts worthy of preservation on udir.no against the tag in Grep |
 | `sparql/normalisering/*.ru` | The normalisation rules (phase 2), run in alphabetical order: `01-gyldighet` (N1), `02-datatyper` (N3), `03-perioder` (N4), `04-titler` (N5) |
@@ -103,10 +104,12 @@ named graphs. The stored default graph is invisible and should be empty.
   worthy of preservation on udir.no against the tag in Grep, and three checks of the ontology against
   the data: properties missing in `ontologi/grep.ttl`, new types without a class, and links without a counterpart for
   properties marked `owl:inverseOf`. The last three tell when Grep has changed and the ontology must follow. `nattlig-innlasting.sh` writes them
-  to `AVVIK_FIL`, and `scripts/rapporter-avvik.sh` creates the issue **«Avvik i Grep-dataene»** (deviations in the Grep data). It is assigned to
-  the repository owner, who is notified. The issue is only commented on when the deviations change, and is closed when they are gone.
+  to `AVVIK_FIL`, and `scripts/rapporter-avvik.sh` creates one issue per check, **«Avvik: name of the check»** (deviation), with the
+  label `avvik`. A new check gets its own issue without changes to the script. It is assigned to
+  the repository owner, who is notified. An issue is only commented on when the deviations in its check change, and is closed when they are gone.
   The deviations are also in the summary for the run in Actions, with a yellow warning. Deviations are fixed in Grep (production)
   and then disappear after the next load. Test locally with `TORRKJORING=1 bash scripts/rapporter-avvik.sh avvik.md`.
+  All the checks: [docs/kontroller.en.md](docs/kontroller.en.md).
 - **Why a staging graph:** a `PUT` straight to `urn:graph:grep` reads the first buffer and then deletes the old
   graph before reading more. On a newly started machine that takes more than 30 seconds, and then the Fly proxy drops the connection
   (502, 07.11.2026). `MOVE` is one call with no content to send, and one transaction. It is not retried

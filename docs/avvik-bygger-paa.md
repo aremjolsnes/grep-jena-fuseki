@@ -114,7 +114,7 @@ Forslagene lages av `scripts/foreslaa-bygger-paa.py`. Alle de 333 koblingene har
 
 ## Oppfølging i sandkassen
 
-Sandkassen sjekker dette hver natt. Funnene står i issuen «Avvik i Grep-dataene» i GitHub-repoet grep-jena-fuseki under overskriften «Bygger på læreplan som ikke gjelder». Issuen oppdateres når tallene endrer seg, og avsnittet forsvinner når koblingene er rettet i Grep.
+Sandkassen sjekker dette hver natt. Funnene står i issuen «Avvik: Bygger på læreplan som ikke gjelder» i GitHub-repoet grep-jena-fuseki. Issuen oppdateres når tallene endrer seg, og lukkes når koblingene er rettet i Grep.
 
 Slik kan du se på koblingene selv i SPARQL-endepunktet til sandkassen (https://grep-fuseki-v3.fly.dev/ds/query). Bytt læreplankode:
 

@@ -84,8 +84,8 @@ responsible for Grep, and not something Udir has adopted. The principles:
   discovered.
 
 A change in the data, for example a new property or a new type in Grep, means that the ontology must be updated. The
-nightly load checks this and reports it in the issue «Avvik i Grep-dataene» (deviations in the Grep data) in the
-repository. It reports properties missing in the ontology, types not linked to a class, and links without a
+nightly load checks this and reports it as issues labelled `avvik` (deviation) in the
+repository, one per check. It reports properties missing in the ontology, types not linked to a class, and links without a
 counterpart for properties marked as inverse. The queries are under
 [Using the ontology in queries](sporringer.en.md#checking-the-data-against-the-ontology).
 

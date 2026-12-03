@@ -1,0 +1,67 @@
+# Kontroller av Grep-dataene
+
+*[English](kontroller.en.md)*
+
+Etter hver innlasting kjører `scripts/nattlig-innlasting.sh` en rekke kontroller av dataene. De finner ting et
+menneske bør se på, men stopper ikke innlastingen. Avvik rettes i Grep (prod), eller i sandkassens egne filer
+når det er de som er utdatert, og forsvinner etter neste innlasting.
+
+## Slik meldes avvikene
+
+Hver kontroll som finner noe, får sin egen issue i repoet, **«Avvik: Navn på kontrollen»**, med etiketten
+[`avvik`](https://github.com/aremjolsnes/grep-jena-fuseki/issues?q=is%3Aissue+is%3Aopen+label%3Aavvik).
+Issuen tildeles repo-eieren, som får varsel. Den oppdateres og kommenteres bare når avvikene i kontrollen
+endrer seg, og lukkes når kontrollen ikke lenger finner noe. Avvikene står også i sammendraget for kjøringen i
+GitHub Actions. Det er `scripts/rapporter-avvik.sh` som gjør dette.
+
+Admin-siden i SPARQL Workbench (`/admin/avvik`) viser de samme issuene.
+
+## Kontrollene
+
+Rekkefølgen er den samme som i `scripts/nattlig-innlasting.sh`.
+
+### Dataene i Grep
+
+| Kontroll | Hva den finner | Hva gjøres |
+| --- | --- | --- |
+| Datoer med urimelig årstall | Datoer før 1990 eller etter 2100. 1970-01-01 og 2100-12-31 er sandkassens egne verdier for åpne ender og telles ikke. | Sannsynligvis en skrivefeil. Rettes i Grep. |
+| Gyldighet uten kobling | Gyldighetsinformasjon for en kobling som ikke finnes på ressursen. Den kommer ikke med i `urn:graph:normalisert` (N1). | Rettes i Grep. |
+| Verdier med feil format | Egenskaper som skal være dato eller tall (rekkevidden i ontologien), men der verdien ikke passer formatet. N3 lar dem stå som tekst. Viser høyst 200. | Rettes i Grep. |
+| Bygger på læreplan som ikke gjelder | Kompetansemål i en læreplan som gjelder i dag, som bygger på (`u:bygger-paa`) mål i en læreplan som ikke gjelder lenger. Én rad per par av læreplaner. | Vurderes av de fagansvarlige. Se [avvik-bygger-paa.md](avvik-bygger-paa.md). |
+| Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike | Lista over verneverdige tradisjonshåndverksfag på udir.no mot merkelappen `d:verneverdig_tradisjonshaandverk` i Grep (`scripts/sjekk-verneverdige.py`). | Et menneske avgjør om lista eller Grep skal rettes. |
+
+### Koblingene til STYRK-08, NUS og ESCO
+
+Disse sjekker sandkassens egne koblinger i `ontologi/koblinger/` (`scripts/sjekk-koblinger.py` for de tre siste).
+
+| Kontroll | Hva den finner | Hva gjøres |
+| --- | --- | --- |
+| Kobling til ukjent programområde | Programområder i `styrk.csv` eller `nus.csv` som ikke finnes i Grep-dataene. | Fjern raden eller rett koden. |
+| Kode tatt ut av klassifikasjonen hos SSB | Koder i `styrk.csv` eller `nus.csv` som ikke finnes i versjonen av STYRK-08 eller NUS som gjelder i dag. | Velg en ny kode og kjør `scripts/lag-styrk-ttl.py` eller `lag-nus-ttl.py` på nytt. |
+| Nye programområder som ikke er vurdert | Programområder i Grep som mangler i `nus.csv` (alle) eller `styrk.csv` (de med yrkestittel). | Legg til en rad, eventuelt med metoden «ingen». |
+| Ny ESCO-versjon | ESCO har publisert en nyere versjon enn den sandkassen bygger på. | Last ned og kjør `scripts/lag-esco-ferdigheter-ttl.py` og `lag-esco-ttl.py` på nytt. |
+
+### Ontologien mot dataene
+
+Disse fanger opp når Grep har endret seg og `ontologi/grep.ttl` må følge etter. Se
+[Bruke ontologien i spørringer](ontologi/sporringer.md#kontrollere-dataene-mot-ontologien).
+
+| Kontroll | Hva den finner | Hva gjøres |
+| --- | --- | --- |
+| Egenskap mangler i ontologien | Egenskaper i Grep som ikke står i `ontologi/grep.ttl`. | Legg den inn med navn, forklaring, domene og rekkevidde. |
+| Ny type i dataene | Typer i Grep som ikke er koblet til noen klasse. Ressursene får da ingen typer (R1), revisjon (R3) eller plass i begrepssystemene (R4). | Legg inn klassen og typekoblingen i `grep.ttl`, og vurder overbegrep og revisjon i `udir.ttl`. |
+| Kobling uten motpart | Koblinger merket `owl:inverseOf` som bare finnes i én retning i Grep. | Sannsynligvis en feil i Grep. Er det tilsiktet, tas `owl:inverseOf` ut av ontologien. |
+
+## Legge til en ny kontroll
+
+Legg til et kall til `avvik` i `scripts/nattlig-innlasting.sh`, ved siden av de andre:
+
+```bash
+avvik "Navn på kontrollen" \
+  "Forklaring: hva som er funnet, og hva et menneske bør gjøre." \
+  "Kolonne 1,Kolonne 2" "$(sporr_alle "SELECT ...")"
+```
+
+Det siste argumentet er CSV-rader, én per funn, fra en SPARQL-spørring eller et skript. Ingen rader betyr ingen
+avvik. Navnet blir tittelen på issuen, så det bør ikke endres senere: da lukkes den gamle issuen og en ny
+opprettes. `scripts/rapporter-avvik.sh` trenger ingen endring. Legg også kontrollen inn i tabellene over.

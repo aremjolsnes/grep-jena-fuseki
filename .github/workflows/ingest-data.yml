@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      issues: write # scripts/rapporter-avvik.sh oppretter, kommenterer og lukker issuen «Avvik i Grep-dataene»
+      issues: write # scripts/rapporter-avvik.sh oppretter, kommenterer og lukker én avviksissue per kontroll
     steps:
       - name: Checkout
         uses: actions/checkout@v5

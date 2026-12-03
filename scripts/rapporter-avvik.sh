@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Gjør avvik fra den nattlige innlastingen synlige for et menneske.
 #
-# Leser avviksfilen fra nattlig-innlasting.sh (Markdown, tom fil = ingen avvik) og
+# Leser avviksfilen fra nattlig-innlasting.sh (Markdown, tom fil = ingen avvik). Filen har ett avsnitt per
+# kontroll som fant noe, med overskriften «### Navn på kontrollen (antall)». Skriptet
 #   - skriver en oppsummering på siden for kjøringen i GitHub Actions,
-#   - oppretter issuen «Avvik i Grep-dataene» (tildelt repo-eieren, som da får varsel) når det er avvik,
-#   - kommenterer issuen bare når avvikene har endret seg siden sist (ingen e-post hver natt for det samme),
-#   - lukker issuen når det ikke lenger er avvik.
+#   - lager én issue per kontroll, «Avvik: Navn på kontrollen», med etiketten «avvik» og tildelt
+#     repo-eieren (som da får varsel),
+#   - oppdaterer og kommenterer en issue bare når avvikene i den kontrollen har endret seg siden sist
+#     (ingen e-post hver natt for det samme),
+#   - lukker issuen for en kontroll som ikke lenger finner noe.
+# En ny kontroll i nattlig-innlasting.sh får dermed sin egen issue uten endringer her.
 # Finnes ikke filen, ble innlastingen hoppet over, og ingenting gjøres.
 #
 # Bruk:  scripts/rapporter-avvik.sh avvik.md
@@ -17,7 +21,9 @@ set -euo pipefail
 
 FIL="${1:?Bruk: rapporter-avvik.sh avviksfil}"
 TORRKJORING="${TORRKJORING:-0}"
-TITTEL="Avvik i Grep-dataene"
+ETIKETT="avvik"
+PREFIKS="Avvik: "
+GAMMEL_TITTEL="Avvik i Grep-dataene" # samleissuen fra før 2026-12-03, lukkes ved første kjøring
 KJORING="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-lokal}/actions/runs/${GITHUB_RUN_ID:-0}"
 SAMMENDRAG="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
@@ -30,45 +36,81 @@ gh_() {  # kjører gh, eller viser kommandoen ved tørrkjøring
   if [ "$TORRKJORING" = "1" ]; then echo "[tørrkjøring] gh $*" >&2; else gh "$@"; fi
 }
 
-# Beskrivelsen inneholder ikke lenke til kjøringen, slik at den er lik fra natt til natt når avvikene er like
-BESKRIVELSE="$(mktemp)"
-trap 'rm -f "$BESKRIVELSE"' EXIT
-{
-  echo "Den nattlige innlastingen til Grep-sandkassen fant data som bør sjekkes i Grep."
-  echo "Innlastingen er ikke stoppet. Issuen oppdateres når avvikene endrer seg, og lukkes når alt er rettet."
-  echo
-  cat "$FIL"
-} > "$BESKRIVELSE"
+MAPPE="$(mktemp -d)"
+trap 'rm -rf "$MAPPE"' EXIT
 
+# Del avviksfilen i ett avsnitt per kontroll: avsnitt-1.md, avsnitt-2.md, ...
+awk -v mappe="$MAPPE" '
+  /^### / { n++ }
+  n > 0   { print > (mappe "/avsnitt-" n ".md") }
+' "$FIL"
+
+# Åpne avviksissues: «nummer<TAB>tittel» per linje
 if [ "$TORRKJORING" = "1" ]; then
-  NR=""
+  : > "$MAPPE/apne.tsv"
 else
-  NR=$(gh issue list --state open --limit 100 --json number,title \
-         --jq ".[] | select(.title == \"$TITTEL\") | .number" | head -n 1)
+  gh label create "$ETIKETT" --color d93f0b \
+    --description "Avvik i Grep-dataene fra den nattlige innlastingen" --force >/dev/null
+  gh issue list --state open --label "$ETIKETT" --limit 200 --json number,title \
+    --jq '.[] | "\(.number)\t\(.title)"' > "$MAPPE/apne.tsv"
 fi
 
 if [ -s "$FIL" ]; then
-  { echo "## $TITTEL"; echo; cat "$FIL"; } >> "$SAMMENDRAG"
-  echo "::warning title=$TITTEL::Innlastingen fant avvik i dataene. Se issuen «$TITTEL» og sammendraget for kjøringen."
+  { echo "## Avvik i Grep-dataene"; echo; cat "$FIL"; } >> "$SAMMENDRAG"
+  echo "::warning title=Avvik i Grep-dataene::Innlastingen fant avvik i dataene. Se issuene med etiketten «$ETIKETT» og sammendraget for kjøringen."
+else
+  { echo "## Avvik i Grep-dataene"; echo; echo "Ingen avvik."; } >> "$SAMMENDRAG"
+fi
 
+: > "$MAPPE/funnet.txt"
+for AVSNITT in "$MAPPE"/avsnitt-*.md; do
+  [ -e "$AVSNITT" ] || break
+  # «### Navn på kontrollen (14)» -> «Navn på kontrollen». Antallet holdes utenfor tittelen, så den er stabil.
+  NAVN=$(head -n 1 "$AVSNITT" | sed -E 's/^### //; s/ \([0-9]+\)$//')
+  TITTEL="$PREFIKS$NAVN"
+  echo "$TITTEL" >> "$MAPPE/funnet.txt"
+
+  # Beskrivelsen inneholder ikke lenke til kjøringen, slik at den er lik fra natt til natt når avvikene er like
+  BESKRIVELSE="$MAPPE/beskrivelse.md"
+  {
+    echo "Den nattlige innlastingen til Grep-sandkassen fant data som bør sjekkes i Grep."
+    echo "Innlastingen er ikke stoppet. Issuen oppdateres når avvikene endrer seg, og lukkes når alt er rettet."
+    echo
+    sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$AVSNITT"   # uten tomme linjer til slutt
+  } > "$BESKRIVELSE"
+
+  NR=$(awk -F'\t' -v t="$TITTEL" '$2 == t { print $1; exit }' "$MAPPE/apne.tsv")
   if [ -z "$NR" ]; then
     echo "Oppretter issuen «$TITTEL»."
-    gh_ issue create --title "$TITTEL" --body-file "$BESKRIVELSE" --assignee "${GITHUB_REPOSITORY_OWNER:-@me}"
+    gh_ issue create --title "$TITTEL" --body-file "$BESKRIVELSE" --label "$ETIKETT" \
+      --assignee "${GITHUB_REPOSITORY_OWNER:-@me}"
   elif [ "$(gh issue view "$NR" --json body --jq .body | tr -d '\r')" != "$(cat "$BESKRIVELSE")" ]; then
-    echo "Avvikene har endret seg. Oppdaterer og kommenterer issue #$NR."
+    echo "Avvikene i «$NAVN» har endret seg. Oppdaterer og kommenterer issue #$NR."
     gh_ issue edit "$NR" --body-file "$BESKRIVELSE"
-    { echo "Avvikene har endret seg i [kjøringen]($KJORING):"; echo; cat "$FIL"; } \
+    { echo "Avvikene har endret seg i [kjøringen]($KJORING):"; echo; cat "$AVSNITT"; } \
       | gh_ issue comment "$NR" --body-file -
   else
-    echo "Avvikene er de samme som i issue #$NR. Ingen ny kommentar."
+    echo "Avvikene i «$NAVN» er de samme som i issue #$NR. Ingen ny kommentar."
   fi
-  if [ "$TORRKJORING" = "1" ]; then echo "--- beskrivelse ---"; cat "$BESKRIVELSE"; fi
-else
-  { echo "## $TITTEL"; echo; echo "Ingen avvik."; } >> "$SAMMENDRAG"
-  if [ -n "$NR" ]; then
-    echo "Ingen avvik lenger. Lukker issue #$NR."
+  if [ "$TORRKJORING" = "1" ]; then echo "--- $TITTEL ---"; cat "$BESKRIVELSE"; echo; fi
+done
+
+# Kontroller som ikke lenger finner noe
+while IFS=$'\t' read -r NR TITTEL; do
+  [ -n "$NR" ] || continue
+  if ! grep -Fxq "$TITTEL" "$MAPPE/funnet.txt"; then
+    echo "Ingen avvik lenger i «${TITTEL#"$PREFIKS"}». Lukker issue #$NR."
     gh_ issue close "$NR" --comment "Ingen avvik i [kjøringen]($KJORING). Lukker."
-  else
-    echo "Ingen avvik."
   fi
+done < "$MAPPE/apne.tsv"
+
+# Samleissuen fra før er erstattet av én issue per kontroll
+if [ "$TORRKJORING" != "1" ]; then
+  for NR in $(gh issue list --state open --limit 100 --json number,title \
+                --jq ".[] | select(.title == \"$GAMMEL_TITTEL\") | .number"); do
+    echo "Lukker samleissuen #$NR. Avvikene står nå i én issue per kontroll."
+    gh issue close "$NR" --comment "Avvikene er delt opp i én issue per kontroll, med etiketten «$ETIKETT»."
+  done
 fi
+
+[ -s "$FIL" ] || echo "Ingen avvik."
