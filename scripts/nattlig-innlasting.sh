@@ -499,12 +499,14 @@ EOF
 # 03.12.2026: 288 rader, 13 s. Etter at plassholdere ikke lenger regnes som tagger: 253 rader (145 dobbelt, 104 sist,
 # 3 sist og dobbelt, 1 dobbelt ved tagg). Med U+00A0: 402 rader, 10 s (215 sist, 177 dobbelt, 7 sist og dobbelt, 1 først,
 # 1 først og sist, 1 dobbelt ved tagg); 145 av dem har U+00A0, de fleste en tittel som slutter med det.
+# Med læreplan og kompetansemålsett (04.12.2026): 402 rader, 12 s; 155 med læreplan (72 læreplaner).
 avvik "Mellomrom først, sist eller dobbelt" \
   "En tekst begynner eller slutter med mellomrom, eller har to mellomrom etter hverandre (vist som ␣ i utdraget). Ikke-brytende mellomrom (vist som ⍽) regnes med. Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når teksten settes sammen med annen tekst. «Dobbelt ved tagg» betyr mellomrom på begge sider av en HTML-tagg (vist som ¦), som blir to mellomrom når taggene fjernes. Fjern det ene. Rettes i Grep." \
-  "Kode,Egenskap,Språk,Hvor,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
+  "Læreplan,Kompetansemålsett,Kode,Egenskap,Språk,Hvor,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
-SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?hvor ?vis WHERE {
+SELECT (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINCT ?kms0; separator=" ") AS ?kms)
+       ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?hvor ?vis WHERE {
   GRAPH <$G_GREP> {
     ?s ?p ?t
     FILTER(isLiteral(?t) && DATATYPE(?t) IN (<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString>, <http://www.w3.org/2001/XMLSchema#string>))
@@ -522,6 +524,14 @@ SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CO
   BIND(REGEX(?merket, "[ \u00A0]{2}") AS ?dobbelt)
   BIND(REGEX(?merket, "[ \u00A0]\u00A6[\u00A6 \u00A0]*[ \u00A0]") AS ?vedtagg)
   FILTER(?forst || ?sist || ?dobbelt || ?vedtagg)
+  # L\u00E6replan og kompetansem\u00E5lsett, s\u00E5 rapporten kan sendes l\u00E6replan for l\u00E6replan (samme som i Bokm\u00E5l og nynorsk blandet).
+  # Bare det objektet tilh\u00F8rer; oppl\u00E6ringsfag via laereplan-referanse og tilhoerende-kompetansemaalsett, ogs\u00E5 utg\u00E5tte.
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:tilhoerer-laereplan/u:kode ?lpeget } }
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:laereplan-referanse/u:kode ?lpref } }
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:tilhoerer-kompetansemaalsett/u:kode ?kmseget } }
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:tilhoerende-kompetansemaalsett/u:kode ?kmsref } }
+  BIND(COALESCE(?lpeget, ?lpref) AS ?lp0)
+  BIND(COALESCE(?kmseget, ?kmsref) AS ?kms0)
   BIND(CONCAT(IF(?forst, "f\u00F8rst;", ""), IF(?sist, "sist;", ""), IF(?dobbelt, "dobbelt;", ""), IF(?vedtagg, "dobbelt ved tagg;", "")) AS ?hvor0)
   BIND(REPLACE(REPLACE(?hvor0, ";\$", ""), ";", " og ") AS ?hvor)
   # Til visning: linjeskift og anf\u00F8rselstegn blir mellomrom, flere tagger p\u00E5 rad blir \u00E9n \u00A6, U+00A0 blir \u237D,
@@ -540,7 +550,7 @@ SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CO
   BIND(REPLACE(REPLACE(REPLACE(?utdrag0, "^ +", "\u2423"), " +\$", "\u2423"), ",", "\u201A") AS ?vis)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
-} GROUP BY ?k ?hvor ?vis ORDER BY ?k ?vis
+} GROUP BY ?k ?hvor ?vis ORDER BY (MIN(COALESCE(?lp0, ?k))) (MIN(COALESCE(?kms0, ""))) ?k ?vis
 EOF
 )")"
 
