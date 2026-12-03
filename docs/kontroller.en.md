@@ -28,7 +28,10 @@ The names are in Norwegian, as they appear in the issue titles. The order is the
 | Datoer med urimelig årstall (dates with an unreasonable year) | Dates before 1990 or after 2100. 1970-01-01 and 2100-12-31 are the sandbox's own values for open ends and are not counted. | Probably a typo. Fixed in Grep. |
 | Gyldighet uten kobling (validity without a link) | Validity information for a link the resource does not have. It is not included in `urn:graph:normalisert` (N1). | Fixed in Grep. |
 | Verdier med feil format (values in the wrong format) | Properties that should be a date or a number (the range in the ontology), where the value does not fit the format. N3 leaves them as text. Shows at most 200. | Fixed in Grep. |
-| Mellomrom først eller sist i tittel (space at the start or end of a title) | Title, short form or occupational title of published objects that starts or ends with a space (shown as ␣). Competence aims in LK06 are left out. | Fixed in Grep. |
+| Mellomrom først eller sist i tittel (space at the start or end of a title) | Title, short form or occupational title of published objects that starts or ends with a space (shown as ␣). LK06 is left out. | Fixed in Grep. |
+| Bokmål og nynorsk blandet (Bokmål and Nynorsk mixed) | Texts tagged Nynorsk with words found only in Bokmål (ikke, hvordan, hva, noen, mye, ble …), and the other way round (ikkje, korleis, kva, nokon, mykje, berre, frå). Quotations can give hits, for instance from the Education Act, which is in Nynorsk. | Move the text to the right written standard, or translate the rest. |
+| Publisert peker på utgått (published points to expired) | Published objects with a link still in force to something with status expired (training subject, curriculum reference, associated curricula, after subject). Left out: `bygger-paa` (own check), `erstatter`/`erstattes-av` and links to LK06. | End the link, or check whether the other object was set as expired too early. |
+| Kobling gjelder lenger enn det den peker på (link lasts longer than what it points to) | Links whose valid-to date is later than the valid-to date of the object they point to. | End the link earlier, or fix the valid-to date of the other object. |
 | Bygger på læreplan som ikke gjelder (builds on a curriculum no longer in force) | Competence aims in a curriculum in force today that build on (`u:bygger-paa`) aims in a curriculum no longer in force. One row per pair of curricula. | Assessed by those responsible for the subjects. See [avvik-bygger-paa.md](avvik-bygger-paa.md) (Norwegian). |
 | Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike (traditional crafts worthy of preservation: udir.no and Grep differ) | The list of traditional crafts worthy of preservation on udir.no against the tag `d:verneverdig_tradisjonshaandverk` in Grep (`scripts/sjekk-verneverdige.py`). | A person decides whether the list or Grep should be fixed. |
 
@@ -53,6 +56,20 @@ These catch when Grep has changed and `ontologi/grep.ttl` must follow. See
 | Egenskap mangler i ontologien (property missing in the ontology) | Properties in Grep that are not in `ontologi/grep.ttl`. | Add it with name, description, domain and range. |
 | Ny type i dataene (new type in the data) | Types in Grep not linked to any class. The resources then get no types (R1), revision (R3) or place in the concept schemes (R4). | Add the class and the type link to `grep.ttl`, and consider broader concept and revision in `udir.ttl`. |
 | Kobling uten motpart (link without a counterpart) | Links marked `owl:inverseOf` that exist in only one direction in Grep. | Probably an error in Grep. If it is intended, `owl:inverseOf` is removed from the ontology. |
+
+## LK06
+
+LK06 is history, and the checks that look at text and links leave it out. These are the objects the sandbox tags with
+`udir:revisjon udir:LK06` (R3): curricula, competence aims, competence aim sets, main areas and programme subjects in LK06.
+Subject codes, training subjects, programme areas and the like belong to both revisions, have no `udir:revisjon` and are included.
+
+## Looked at, but not included
+
+- **Valid from after valid to**, on links or objects: no findings (03.12.2026).
+- **Links that start before the object they point to:** 1,093 (03.12.2026), nearly all with the link from 2022-08-01 and
+  the subject code from 2023-01-01. A pattern, not individual errors. Worth raising internally.
+- **Identical titles on different valid codes of the same type:** may well be intended. Worth raising internally.
+- **Missing English or Northern Sami title:** not a deviation, but a reminder list for those responsible for the subjects.
 
 ## Adding a new check
 

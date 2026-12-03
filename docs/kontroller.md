@@ -27,7 +27,10 @@ Rekkefølgen er den samme som i `scripts/nattlig-innlasting.sh`.
 | Datoer med urimelig årstall | Datoer før 1990 eller etter 2100. 1970-01-01 og 2100-12-31 er sandkassens egne verdier for åpne ender og telles ikke. | Sannsynligvis en skrivefeil. Rettes i Grep. |
 | Gyldighet uten kobling | Gyldighetsinformasjon for en kobling som ikke finnes på ressursen. Den kommer ikke med i `urn:graph:normalisert` (N1). | Rettes i Grep. |
 | Verdier med feil format | Egenskaper som skal være dato eller tall (rekkevidden i ontologien), men der verdien ikke passer formatet. N3 lar dem stå som tekst. Viser høyst 200. | Rettes i Grep. |
-| Mellomrom først eller sist i tittel | Tittel, kortform eller yrkestittel på publiserte objekter som begynner eller slutter med mellomrom (vist som ␣). Kompetansemål i LK06 er holdt utenfor. | Rettes i Grep. |
+| Mellomrom først eller sist i tittel | Tittel, kortform eller yrkestittel på publiserte objekter som begynner eller slutter med mellomrom (vist som ␣). LK06 er holdt utenfor. | Rettes i Grep. |
+| Bokmål og nynorsk blandet | Tekster merket nynorsk med ord som bare finnes på bokmål (ikke, hvordan, hva, noen, mye, ble …), og omvendt (ikkje, korleis, kva, nokon, mykje, berre, frå). Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk. | Flytt teksten til riktig målform, eller oversett resten. |
+| Publisert peker på utgått | Publiserte objekter med en kobling som fortsatt gjelder, til noe med status utgått (opplæringsfag, læreplan-referanse, tilknyttede læreplaner, etter-fag). Holdt utenfor: `bygger-paa` (egen kontroll), `erstatter`/`erstattes-av` og koblinger til LK06. | Avslutt koblingen, eller sjekk om det andre objektet er satt som utgått for tidlig. |
+| Kobling gjelder lenger enn det den peker på | Koblinger der gyldig til er senere enn gyldig til på objektet de peker på. | Avslutt koblingen tidligere, eller rett gyldig til på det andre objektet. |
 | Bygger på læreplan som ikke gjelder | Kompetansemål i en læreplan som gjelder i dag, som bygger på (`u:bygger-paa`) mål i en læreplan som ikke gjelder lenger. Én rad per par av læreplaner. | Vurderes av de fagansvarlige. Se [avvik-bygger-paa.md](avvik-bygger-paa.md). |
 | Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike | Lista over verneverdige tradisjonshåndverksfag på udir.no mot merkelappen `d:verneverdig_tradisjonshaandverk` i Grep (`scripts/sjekk-verneverdige.py`). | Et menneske avgjør om lista eller Grep skal rettes. |
 
@@ -52,6 +55,20 @@ Disse fanger opp når Grep har endret seg og `ontologi/grep.ttl` må følge ette
 | Egenskap mangler i ontologien | Egenskaper i Grep som ikke står i `ontologi/grep.ttl`. | Legg den inn med navn, forklaring, domene og rekkevidde. |
 | Ny type i dataene | Typer i Grep som ikke er koblet til noen klasse. Ressursene får da ingen typer (R1), revisjon (R3) eller plass i begrepssystemene (R4). | Legg inn klassen og typekoblingen i `grep.ttl`, og vurder overbegrep og revisjon i `udir.ttl`. |
 | Kobling uten motpart | Koblinger merket `owl:inverseOf` som bare finnes i én retning i Grep. | Sannsynligvis en feil i Grep. Er det tilsiktet, tas `owl:inverseOf` ut av ontologien. |
+
+## LK06
+
+LK06 er historie, og kontrollene som ser på tekst og koblinger holder den utenfor. Det er objektene sandkassen merker
+med `udir:revisjon udir:LK06` (R3): læreplaner, kompetansemål, kompetansemålsett, hovedområder og programfag i LK06.
+Fagkoder, opplæringsfag, programområder og lignende hører til begge revisjonene, har ingen `udir:revisjon` og er med.
+
+## Undersøkt, men ikke tatt med
+
+- **Gyldig fra etter gyldig til**, på koblinger eller objekter: ingen funn (03.12.2026).
+- **Koblinger som starter før objektet de peker på:** 1 093 (03.12.2026), nesten alle med koblingen fra 2022-08-01 og
+  fagkoden fra 2023-01-01. Et mønster, ikke enkeltfeil. Verdt å ta opp internt.
+- **Like titler på ulike gyldige koder av samme type:** kan fort være tilsiktet. Verdt å ta opp internt.
+- **Mangler engelsk eller nordsamisk tittel:** ikke et avvik, men en huskeliste til de fagansvarlige.
 
 ## Legge til en ny kontroll
 

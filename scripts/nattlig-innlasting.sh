@@ -393,6 +393,49 @@ SELECT ?lp ?flp (COUNT(*) AS ?antall) (CONCAT(SAMPLE(?kmKode), " -> ", SAMPLE(?f
 EOF
 )")"
 
+# Publiserte objekter som peker på noe utgått, der koblingen fortsatt gjelder (gyldigheten fra N1 er ikke utløpt,
+# eller koblingen har ingen gyldighet). Én rad per objekt og egenskap. Holdt utenfor: u:bygger-paa (egen kontroll over),
+# u:erstatter og u:erstattes-av (peker naturlig nok på det utgåtte), og koblinger til LK06, som er historie.
+# 03.12.2026: 19 rader, 0,5 s.
+avvik "Publisert peker på utgått" \
+  "Et publisert objekt har en kobling som fortsatt gjelder, til noe som har status utgått. Enten skal koblingen avsluttes (gyldig til), eller så er det andre objektet satt som utgått for tidlig. «Gjelder til» er gyldigheten på koblingen, «-» betyr at den ikke har noen. Rettes i Grep." \
+  "Objekt,Egenskap,Utgåtte,Eksempel,Gjelder til" "$(sporr_alle "$(cat <<EOF
+PREFIX u: <http://psi.udir.no/ontologi/kl06/>
+PREFIX udir: <http://psi.udir.no/ontologi/>
+PREFIX st: <https://data.udir.no/kl06/v201906/status/status_>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?s ?p (COUNT(DISTINCT ?o) AS ?antall) (SAMPLE(?o) AS ?eksempel) (COALESCE(STR(MAX(?til)), "-") AS ?gyldigTil) WHERE {
+  VALUES ?p { u:laereplan-referanse u:opplaeringsfag u:tilknyttede-laereplaner u:etter-fag }
+  GRAPH <$G_GREP> { ?s ?p ?o . ?o u:status st:utgaatt . ?s u:status st:publisert }
+  FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?o udir:revisjon udir:LK06 } }
+  OPTIONAL { GRAPH <$G_NORM> { ?s udir:gyldighet ?g . ?g udir:relasjon ?p ; udir:objekt ?o ; udir:gyldigTil ?til } }
+  FILTER(!BOUND(?til) || ?til >= xsd:date(SUBSTR(STR(NOW()), 1, 10)))
+} GROUP BY ?s ?p ORDER BY ?p ?s
+EOF
+)")"
+
+# Koblinger som gjelder lenger enn det de peker på: gyldig til på koblingen (N1) er senere enn u:gyldig-til på
+# objektet. LK06 er holdt utenfor i begge ender. Én rad per objekt og egenskap.
+# Undersøkt 03.12.2026 og ikke tatt med: fra-dato etter til-dato (ingen funn), og koblinger som starter før objektet
+# (1 093, nesten alle med koblingen fra 2022-08-01 og fagkoden fra 2023-01-01, altså et mønster og ikke enkeltfeil).
+# 03.12.2026: 62 koblinger, 0,9 s.
+avvik "Kobling gjelder lenger enn det den peker på" \
+  "Koblingen har gyldighet til en dato etter at det den peker på, sluttet å gjelde (gyldig til). Enten skal koblingen avsluttes tidligere, eller så er gyldig til på det andre objektet feil. Rettes i Grep." \
+  "Objekt,Egenskap,Koblinger,Eksempel,Koblingen gjelder til,Eksempelet gjelder til" "$(sporr_alle "$(cat <<EOF
+PREFIX u: <http://psi.udir.no/ontologi/kl06/>
+PREFIX udir: <http://psi.udir.no/ontologi/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?s ?rel (COUNT(*) AS ?antall) (SAMPLE(?o) AS ?eksempel) (MAX(?lTil) AS ?koblingTil) (MAX(?oTil) AS ?objektTil) WHERE {
+  GRAPH <$G_NORM> { ?s udir:gyldighet ?g . ?g udir:relasjon ?rel ; udir:objekt ?o ; udir:gyldigTil ?lTil }
+  GRAPH <$G_GREP> { ?o u:gyldig-til ?t0 }
+  BIND(xsd:date(SUBSTR(STR(?t0), 1, 10)) AS ?oTil)
+  FILTER(?lTil > ?oTil)
+  FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }
+  FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?o udir:revisjon udir:LK06 } }
+} GROUP BY ?s ?rel ORDER BY ?rel ?s
+EOF
+)")"
+
 # Verdier som N3 ikke kunne gjøre om (rekkevidden er typet, men verdien passer ikke formatet)
 avvik "Verdier med feil format" \
   "Egenskapen skal være dato eller tall, men verdien passer ikke formatet. Står som tekst." \
@@ -410,26 +453,54 @@ EOF
 
 # Titler med mellomrom først eller sist, på publiserte objekter. Én rad per kode, språk og verdi, slik at tittel og
 # kortform med samme verdi blir én rad. Mellomrommene vises som ␣, og komma byttes med ‚ fordi avvik() deler på komma.
-# Kompetansemål i LK06 (u:kompetansemaal) er holdt utenfor: over 3 000 av dem har det, og planene er på vei ut.
+# LK06 (udir:revisjon udir:LK06 fra R3) er holdt utenfor: det er historie. Det gjelder over 3 000 kompetansemål.
+# Fagkoder, programområder o.l. hører til begge revisjonene, har ingen udir:revisjon og er med.
 # Tegnene står som \u-escapes, så spørringen er ren ASCII (Git Bash på Windows ødelegger dem i curl-argumentet).
 # 03.12.2026: 110 rader, 2,5 s.
 avvik "Mellomrom først eller sist i tittel" \
   "Tittel, kortform eller yrkestittel på et publisert objekt begynner eller slutter med mellomrom (vist som ␣). Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når tittelen settes sammen med annen tekst. Rettes i Grep." \
   "Kode,Type,Egenskap,Språk,Verdi" "$(sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
+PREFIX udir: <http://psi.udir.no/ontologi/>
 SELECT ?k ?type (GROUP_CONCAT(?e; separator=" og ") AS ?egenskaper) ?spraak ?vis WHERE {
   GRAPH <$G_GREP> {
     ?s ?p ?t ; a ?type ; u:status <https://data.udir.no/kl06/v201906/status/status_publisert>
     VALUES ?p { u:tittel u:kortform u:yrkestittel }
     OPTIONAL { ?s u:kode ?kode }
   }
-  FILTER(?type != u:kompetansemaal)
+  FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
   FILTER(STRSTARTS(STR(?t), " ") || STRENDS(STR(?t), " "))
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
   BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
   BIND(REPLACE(REPLACE(REPLACE(STR(?t), ",", "\u201A"), "^ +", "\u2423"), " +\$", "\u2423") AS ?vis)
 } GROUP BY ?k ?type ?spraak ?vis ORDER BY ?type ?k ?spraak
+EOF
+)")"
+
+# Bokmål og nynorsk blandet: tekster merket nynorsk (nno) med typiske bokmålsord, og omvendt. Ordene er valgt fordi
+# de bare finnes i den ene målformen («også» og «eg» er tatt ut: «også» er lov på nynorsk, og «eg.» er en forkortelse).
+# Sitater kan gi treff, for eksempel paragraftitler fra opplæringslova, som er på nynorsk. LK06 er holdt utenfor.
+# Linjeskift og anførselstegn i utdraget byttes ut (escapes, så spørringen er ren ASCII), og komma med ‚ for avvik().
+# 03.12.2026: 18 rader, 8 s.
+avvik "Bokmål og nynorsk blandet" \
+  "Teksten er merket bokmål, men har ord som bare finnes på nynorsk, eller omvendt. Enten er teksten lagt på feil målform, eller så er den ikke oversatt helt. Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk." \
+  "Kode,Egenskap,Merket som,Ord,Utdrag" "$(sporr_alle "$(cat <<EOF
+PREFIX u: <http://psi.udir.no/ontologi/kl06/>
+PREFIX udir: <http://psi.udir.no/ontologi/>
+SELECT ?k ?e ?sprak ?ord ?utdrag WHERE {
+  GRAPH <$G_GREP> { ?s ?p ?t FILTER(isLiteral(?t) && LANG(?t) IN ("nno", "nob")) OPTIONAL { ?s u:kode ?kode } }
+  FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
+  BIND(LANG(?t) AS ?sprak)
+  BIND(IF(?sprak = "nno", "ikke|hvordan|hva|hvilke|hvilken|noen|mye|ble|jeg", "ikkje|korleis|kva|nokon|mykje|berre|fr\u00E5") AS ?ordliste)
+  BIND(CONCAT("(^|[^a-z\u00E6\u00F8\u00E5])(", ?ordliste, ")([^a-z\u00E6\u00F8\u00E5]|\$)") AS ?m)
+  FILTER(REGEX(STR(?t), ?m, "i"))
+  BIND(LCASE(REPLACE(STR(?t), CONCAT("^.*?", ?m, ".*\$"), "\$2", "is")) AS ?ord)
+  BIND(REPLACE(REPLACE(STR(?t), "<[^>]*>", " "), "[\u000A\u000D\u0009 \u0022]+", " ") AS ?ren)
+  BIND(SUBSTR(REPLACE(REPLACE(?ren, CONCAT("^.*?(.{0,40})", ?m, "(.{0,40}).*\$"), "\u2026\$1\$2\$3\$4\$5\u2026", "is"), ",", "\u201A"), 1, 120) AS ?utdrag)
+  BIND(COALESCE(?kode, STR(?s)) AS ?k)
+  BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
+} ORDER BY ?e ?k
 EOF
 )")"
 
