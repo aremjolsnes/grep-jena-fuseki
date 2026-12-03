@@ -494,6 +494,8 @@ EOF
 # LK06 (udir:revisjon udir:LK06 fra R3) er holdt utenfor: det er historie. Fagkoder, programområder o.l. hører til
 # begge revisjonene, har ingen udir:revisjon og er med.
 # Tegnene står som escapes, så spørringen er ren ASCII (Git Bash på Windows ødelegger dem i curl-argumentet).
+# Ingen andre backslash enn \uXXXX og \$ i spørringen: heredocen gjør \\ om til \, og «\s» i en
+# SPARQL-streng gir 400 (skjedde 03.12.2026).
 # 03.12.2026: 288 rader, 13 s. Etter at plassholdere ikke lenger regnes som tagger: 253 rader (145 dobbelt, 104 sist,
 # 3 sist og dobbelt, 1 dobbelt ved tagg). Med U+00A0: 402 rader, 10 s (215 sist, 177 dobbelt, 7 sist og dobbelt, 1 først,
 # 1 først og sist, 1 dobbelt ved tagg); 145 av dem har U+00A0, de fleste en tittel som slutter med det.
@@ -513,7 +515,7 @@ SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CO
   BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
   # Ikke-brytende mellomrom (U+00A0, ogs\u00E5 som entitet) regnes som mellomrom. Alene, som i 10\u00A0%, er det riktig.
   BIND(REPLACE(STR(?t), "&(nbsp|#160|#x0*a0);", "\u00A0", "i") AS ?norm)
-  BIND(REPLACE(?norm, "</?(a|b|br|div|em|h[1-6]|i|li|ol|p|s|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(\\s[^>]*)?/?>", "\u00A6", "i") AS ?merket)
+  BIND(REPLACE(?norm, "</?(a|b|br|div|em|h[1-6]|i|li|ol|p|s|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)([\u0009\u000A\u000D ][^>]*)?/?>", "\u00A6", "i") AS ?merket)
   BIND(REPLACE(?merket, "\u00A6", "") AS ?ren)
   BIND(REGEX(?ren, "^[ \u00A0]") AS ?forst)
   BIND(REGEX(?ren, "[ \u00A0]\$") AS ?sist)
