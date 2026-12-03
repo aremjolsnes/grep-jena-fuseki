@@ -478,16 +478,27 @@ SELECT ?r ?p ?v WHERE {
 EOF
 )")"
 
-# Mellomrom først, sist eller dobbelt i tekstverdier (alle egenskaper), på objekter som ikke er utgått. HTML-taggene
-# fjernes først, så mellomrom mellom tagger ikke teller. Én rad per kode, språk og utdrag, slik at tittel og kortform
-# med samme verdi blir én rad. Mellomrommene vises som ␣ i utdraget, og komma byttes med ‚ fordi avvik() deler på komma.
+# Mellomrom først, sist eller dobbelt i tekstverdier (alle egenskaper), på objekter som ikke er utgått. Målet er å
+# fjerne unødige mellomrom. Først og sist gjelder teksten uten HTML-tagger. Dobbelt finnes på to måter:
+#   dobbelt           to mellomrom rett etter hverandre i teksten slik den er lagret
+#   dobbelt ved tagg  mellomrom på begge sider av en tagg («ord </b> ord»); usynlig i HTML, men blir dobbelt hos
+#                     konsumenter som fjerner taggene. Kan stå sammen med «dobbelt» på samme tekst.
+# Bare HTML-tagger med kjente navn regnes som tagger. Plassholdere som <fagkode>, <navn> og <dd.mm.åååå> står i
+# titler og tekster (FAM46 m.fl.) og er tekst, ikke HTML.
+# Taggene byttes med ¦ (U+00A6) i ?merket, så de to tilfellene kan skilles. Ingen Grep-tekster inneholdt ¦ 03.12.2026.
+# Ikke-brytende mellomrom (U+00A0; &nbsp; o.l. gjøres om til U+00A0) regnes som mellomrom i alle fire. Et enkelt
+# U+00A0 inne i teksten er riktig og flagges ikke. Ingen &nbsp;-entiteter 03.12.2026, men 295 tekster med U+00A0.
+# I utdraget står ¦ der taggene var, ⍽ for U+00A0 og ␣ for mellomrom som er for mye. Komma byttes med ‚ fordi
+# avvik() deler på komma. Én rad per kode, språk og utdrag, slik at tittel og kortform med samme verdi blir én rad.
 # Språkene med samme utdrag slås sammen (default er som regel en kopi av nob).
 # LK06 (udir:revisjon udir:LK06 fra R3) er holdt utenfor: det er historie. Fagkoder, programområder o.l. hører til
-# begge revisjonene, har ingen udir:revisjon og er med. Ingen tekster begynte med mellomrom 03.12.2026.
+# begge revisjonene, har ingen udir:revisjon og er med.
 # Tegnene står som escapes, så spørringen er ren ASCII (Git Bash på Windows ødelegger dem i curl-argumentet).
-# 03.12.2026: 288 rader, 13 s.
+# 03.12.2026: 288 rader, 13 s. Etter at plassholdere ikke lenger regnes som tagger: 253 rader (145 dobbelt, 104 sist,
+# 3 sist og dobbelt, 1 dobbelt ved tagg). Med U+00A0: 402 rader, 10 s (215 sist, 177 dobbelt, 7 sist og dobbelt, 1 først,
+# 1 først og sist, 1 dobbelt ved tagg); 145 av dem har U+00A0, de fleste en tittel som slutter med det.
 avvik "Mellomrom først, sist eller dobbelt" \
-  "En tekst begynner eller slutter med mellomrom, eller har to mellomrom etter hverandre (vist som ␣ i utdraget). Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når teksten settes sammen med annen tekst. HTML-tagger er fjernet før kontrollen. Rettes i Grep." \
+  "En tekst begynner eller slutter med mellomrom, eller har to mellomrom etter hverandre (vist som ␣ i utdraget). Ikke-brytende mellomrom (vist som ⍽) regnes med. Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når teksten settes sammen med annen tekst. «Dobbelt ved tagg» betyr mellomrom på begge sider av en HTML-tagg (vist som ¦), som blir to mellomrom når taggene fjernes. Fjern det ene. Rettes i Grep." \
   "Kode,Egenskap,Språk,Hvor,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
@@ -500,18 +511,30 @@ SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CO
   }
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
   BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
-  BIND(REPLACE(STR(?t), "<[^>]*>", "") AS ?ren)
-  BIND(STRSTARTS(?ren, " ") AS ?forst)
-  BIND(STRENDS(?ren, " ") AS ?sist)
-  BIND(CONTAINS(?ren, "  ") AS ?dobbelt)
-  FILTER(?forst || ?sist || ?dobbelt)
-  BIND(CONCAT(IF(?forst, "f\u00F8rst ", ""), IF(?sist, "sist ", ""), IF(?dobbelt, "dobbelt", "")) AS ?hvor0)
-  BIND(REPLACE(REPLACE(?hvor0, " +\$", ""), " ", " og ") AS ?hvor)
-  # Til visning: linjeskift og anf\u00F8rselstegn ut, s\u00E5 et utdrag rundt det f\u00F8rste doble mellomrommet, eller slutten
-  BIND(REPLACE(?ren, "[\u000A\u000D\u0009\u0022]", " ") AS ?linje)
+  # Ikke-brytende mellomrom (U+00A0, ogs\u00E5 som entitet) regnes som mellomrom. Alene, som i 10\u00A0%, er det riktig.
+  BIND(REPLACE(STR(?t), "&(nbsp|#160|#x0*a0);", "\u00A0", "i") AS ?norm)
+  BIND(REPLACE(?norm, "</?(a|b|br|div|em|h[1-6]|i|li|ol|p|s|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(\\s[^>]*)?/?>", "\u00A6", "i") AS ?merket)
+  BIND(REPLACE(?merket, "\u00A6", "") AS ?ren)
+  BIND(REGEX(?ren, "^[ \u00A0]") AS ?forst)
+  BIND(REGEX(?ren, "[ \u00A0]\$") AS ?sist)
+  BIND(REGEX(?merket, "[ \u00A0]{2}") AS ?dobbelt)
+  BIND(REGEX(?merket, "[ \u00A0]\u00A6[\u00A6 \u00A0]*[ \u00A0]") AS ?vedtagg)
+  FILTER(?forst || ?sist || ?dobbelt || ?vedtagg)
+  BIND(CONCAT(IF(?forst, "f\u00F8rst;", ""), IF(?sist, "sist;", ""), IF(?dobbelt, "dobbelt;", ""), IF(?vedtagg, "dobbelt ved tagg;", "")) AS ?hvor0)
+  BIND(REPLACE(REPLACE(?hvor0, ";\$", ""), ";", " og ") AS ?hvor)
+  # Til visning: linjeskift og anf\u00F8rselstegn blir mellomrom, flere tagger p\u00E5 rad blir \u00E9n \u00A6, U+00A0 blir \u237D,
+  # og mellomrom som st\u00E5r inntil et annet (ev. med en tagg imellom) blir \u2423. Enkle mellomrom vises som de er.
+  BIND(REPLACE(REPLACE(REPLACE(?merket, "[\u000A\u000D\u0009\u0022]", " "), "\u00A6+", "\u00A6"), "\u00A0", "\u237D") AS ?linje)
+  BIND(REPLACE(?linje, " (?=\u00A6?[ \u237D])|(?<=[ \u237D]\u00A6?) ", "\u2423") AS ?merkelinje)
+  BIND(REPLACE(?linje, "\u00A6", "") AS ?renlinje)
+  # Utdrag rundt det f\u00F8rste doble mellomrommet, ellers rundt taggen, ellers starten (bare f\u00F8rst) eller slutten
   BIND(IF(?dobbelt,
-          REPLACE(?linje, "^.*?(.{0,30})  +(.{0,30}).*\$", "\u2026\$1\u2423\u2423\$2\u2026", "s"),
-          IF(STRLEN(?linje) > 40, CONCAT("\u2026", SUBSTR(?linje, STRLEN(?linje) - 39)), ?linje)) AS ?utdrag0)
+          REPLACE(?merkelinje, "^.*?(.{0,30})([\u2423\u237D]{2,}.{0,30}).*\$", "\u2026\$1\$2\u2026", "s"),
+          IF(?vedtagg,
+             REPLACE(?merkelinje, "^.*?(.{0,30})([\u2423\u237D]\u00A6[\u00A6\u2423\u237D]*[\u2423\u237D].{0,30}).*\$", "\u2026\$1\$2\u2026", "s"),
+             IF(STRLEN(?renlinje) <= 40, ?renlinje,
+                IF(?forst && !?sist, CONCAT(SUBSTR(?renlinje, 1, 40), "\u2026"),
+                   CONCAT("\u2026", SUBSTR(?renlinje, STRLEN(?renlinje) - 39)))))) AS ?utdrag0)
   BIND(REPLACE(REPLACE(REPLACE(?utdrag0, "^ +", "\u2423"), " +\$", "\u2423"), ",", "\u201A") AS ?vis)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
