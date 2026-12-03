@@ -583,26 +583,41 @@ EOF
 # Sitater kan gi treff, for eksempel paragraftitler fra opplæringslova, som er på nynorsk. LK06 er holdt utenfor.
 # Ordene og spørringen er ren ASCII (escapes), fordi Git Bash på Windows ødelegger andre tegn i curl-argumentet.
 # 03.12.2026: 137 rader med ordene fra lista (18 med en håndplukket liste), 11 s.
+# Læreplan og kompetansemålsett er med og sorterer rapporten, så den kan sendes til de fagansvarlige læreplan for
+# læreplan. Kolonnene viser bare det objektet tilhører: læreplaner, globale verb og fagkoder har ingen læreplan.
 ORD_NOB=$(awk -F'\t' '$1 == "nob" { print $5 }' "$REPO/ontologi/maalform-ord.tsv" | paste -sd'|')
 ORD_NNO=$(awk -F'\t' '$1 == "nno" { print $5 }' "$REPO/ontologi/maalform-ord.tsv" | paste -sd'|')
 avvik "Bokmål og nynorsk blandet" \
   "Teksten er merket bokmål, men har ord som bare finnes på nynorsk, eller omvendt. Enten er teksten lagt på feil målform, eller så er den ikke oversatt helt. Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk." \
-  "Kode,Egenskap,Merket som,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
+  "Læreplan,Kompetansemålsett,Kode,Egenskap,Merket som,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
-SELECT ?k ?e ?sprak ?ord ?utdrag WHERE {
-  GRAPH <$G_GREP> { ?s ?p ?t FILTER(isLiteral(?t) && LANG(?t) IN ("nno", "nob")) OPTIONAL { ?s u:kode ?kode } }
+SELECT (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINCT ?kms0; separator=" ") AS ?kms)
+       ?k ?e ?sprak ?ord ?utdrag WHERE {
+  GRAPH <$G_GREP> {
+    ?s ?p ?t FILTER(isLiteral(?t) && LANG(?t) IN ("nno", "nob")) OPTIONAL { ?s u:kode ?kode }
+  }
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
   BIND(LANG(?t) AS ?sprak)
   BIND(IF(?sprak = "nno", "$ORD_NOB", "$ORD_NNO") AS ?ordliste)
   BIND(CONCAT("(^|[^a-z\u00E6\u00F8\u00E5])(", ?ordliste, ")([^a-z\u00E6\u00F8\u00E5]|\$)") AS ?m)
   FILTER(REGEX(STR(?t), ?m, "i"))
   BIND(LCASE(REPLACE(STR(?t), CONCAT("^.*?", ?m, ".*\$"), "\$2", "is")) AS ?ord)
+  # Hvem teksten h\u00F8rer til, s\u00E5 rapporten kan sendes l\u00E6replan for l\u00E6replan. Oppl\u00E6ringsfag bruker
+  # laereplan-referanse og tilhoerende-kompetansemaalsett, ogs\u00E5 utg\u00E5tte (da kan det bli flere),
+  # de andre tilhoerer-*. L\u00E6replaner, globale verb og fagkoder tilh\u00F8rer ingen l\u00E6replan;
+  # en rad uten l\u00E6replan sorteres p\u00E5 sin egen kode, s\u00E5 l\u00E6replanen st\u00E5r sammen med sine m\u00E5l.
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:tilhoerer-laereplan/u:kode ?lpeget } }
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:laereplan-referanse/u:kode ?lpref } }
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:tilhoerer-kompetansemaalsett/u:kode ?kmseget } }
+  OPTIONAL { GRAPH <$G_GREP> { ?s u:tilhoerende-kompetansemaalsett/u:kode ?kmsref } }
+  BIND(COALESCE(?lpeget, ?lpref) AS ?lp0)
+  BIND(COALESCE(?kmseget, ?kmsref) AS ?kms0)
   BIND(REPLACE(REPLACE(STR(?t), "<[^>]*>", " "), "[\u000A\u000D\u0009 \u0022]+", " ") AS ?ren)
   BIND(SUBSTR(REPLACE(REPLACE(?ren, CONCAT("^.*?(.{0,40})", ?m, "(.{0,40}).*\$"), "\u2026\$1\$2\$3\$4\$5\u2026", "is"), ",", "\u201A"), 1, 120) AS ?utdrag)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
-} ORDER BY ?e ?k
+} GROUP BY ?k ?e ?sprak ?ord ?utdrag ORDER BY (MIN(COALESCE(?lp0, ?k))) (MIN(COALESCE(?kms0, ""))) ?e ?k
 EOF
 )")"
 
