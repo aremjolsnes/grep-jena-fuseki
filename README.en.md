@@ -68,6 +68,7 @@ named graphs. The stored default graph is invisible and should be empty.
 | `scripts/komprimer.sh` | Compacts the TDB2 database in production via `flyctl ssh` (the admin API is only open from localhost) |
 | `scripts/rapporter-avvik.sh` | Turns deviations in the data into one GitHub issue per check and a summary for the run |
 | `scripts/sjekk-koblinger.py` | Deviation checks for the links: codes SSB has removed, programme areas that have not been assessed, a new ESCO version |
+| `scripts/lag-maalform-ord.py` | Finds the words that mark Bokmål and Nynorsk in the Grep data, for the check «Bokmål og nynorsk blandet». Writes `ontologi/maalform-ord.tsv` and `docs/maalform-ord.md`. Run by hand on an unpacked dump (takes about 20 minutes). |
 | `scripts/sjekk-verneverdige.py` | Deviation check: the list of traditional crafts worthy of preservation on udir.no against the tag in Grep |
 | `sparql/normalisering/*.ru` | The normalisation rules (phase 2), run in alphabetical order: `01-gyldighet` (N1), `02-datatyper` (N3), `03-perioder` (N4), `04-titler` (N5) |
 | `sparql/utledning/*.ru` | The inference rules (phase 3), run after the normalisation: `01-typer` (R1), `02-egenskaper` (R2), `03-revisjon` (R3), `04-skos` (R4), `05-spraak` (R5) |

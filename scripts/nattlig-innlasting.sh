@@ -465,38 +465,55 @@ SELECT ?r ?p ?v WHERE {
 EOF
 )")"
 
-# Titler med mellomrom først eller sist, på publiserte objekter. Én rad per kode, språk og verdi, slik at tittel og
-# kortform med samme verdi blir én rad. Mellomrommene vises som ␣, og komma byttes med ‚ fordi avvik() deler på komma.
-# LK06 (udir:revisjon udir:LK06 fra R3) er holdt utenfor: det er historie. Det gjelder over 3 000 kompetansemål.
-# Fagkoder, programområder o.l. hører til begge revisjonene, har ingen udir:revisjon og er med.
-# Tegnene står som \u-escapes, så spørringen er ren ASCII (Git Bash på Windows ødelegger dem i curl-argumentet).
-# 03.12.2026: 110 rader, 2,5 s.
-avvik "Mellomrom først eller sist i tittel" \
-  "Tittel, kortform eller yrkestittel på et publisert objekt begynner eller slutter med mellomrom (vist som ␣). Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når tittelen settes sammen med annen tekst. Rettes i Grep." \
-  "Kode,Type,Egenskap,Språk,Verdi" "$(kontroll sporr_alle "$(cat <<EOF
+# Mellomrom først, sist eller dobbelt i tekstverdier (alle egenskaper), på objekter som ikke er utgått. HTML-taggene
+# fjernes først, så mellomrom mellom tagger ikke teller. Én rad per kode, språk og utdrag, slik at tittel og kortform
+# med samme verdi blir én rad. Mellomrommene vises som ␣ i utdraget, og komma byttes med ‚ fordi avvik() deler på komma.
+# Språkene med samme utdrag slås sammen (default er som regel en kopi av nob).
+# LK06 (udir:revisjon udir:LK06 fra R3) er holdt utenfor: det er historie. Fagkoder, programområder o.l. hører til
+# begge revisjonene, har ingen udir:revisjon og er med. Ingen tekster begynte med mellomrom 03.12.2026.
+# Tegnene står som escapes, så spørringen er ren ASCII (Git Bash på Windows ødelegger dem i curl-argumentet).
+# 03.12.2026: 288 rader, 13 s.
+avvik "Mellomrom først, sist eller dobbelt" \
+  "En tekst begynner eller slutter med mellomrom, eller har to mellomrom etter hverandre (vist som ␣ i utdraget). Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når teksten settes sammen med annen tekst. HTML-tagger er fjernet før kontrollen. Rettes i Grep." \
+  "Kode,Egenskap,Språk,Hvor,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
-SELECT ?k ?type (GROUP_CONCAT(?e; separator=" og ") AS ?egenskaper) ?spraak ?vis WHERE {
+SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?hvor ?vis WHERE {
   GRAPH <$G_GREP> {
-    ?s ?p ?t ; a ?type ; u:status <https://data.udir.no/kl06/v201906/status/status_publisert>
-    VALUES ?p { u:tittel u:kortform u:yrkestittel }
+    ?s ?p ?t
+    FILTER(isLiteral(?t) && DATATYPE(?t) IN (<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString>, <http://www.w3.org/2001/XMLSchema#string>))
+    FILTER NOT EXISTS { ?s u:status <https://data.udir.no/kl06/v201906/status/status_utgaatt> }
     OPTIONAL { ?s u:kode ?kode }
   }
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
-  FILTER(STRSTARTS(STR(?t), " ") || STRENDS(STR(?t), " "))
+  BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
+  BIND(REPLACE(STR(?t), "<[^>]*>", "") AS ?ren)
+  BIND(STRSTARTS(?ren, " ") AS ?forst)
+  BIND(STRENDS(?ren, " ") AS ?sist)
+  BIND(CONTAINS(?ren, "  ") AS ?dobbelt)
+  FILTER(?forst || ?sist || ?dobbelt)
+  BIND(CONCAT(IF(?forst, "f\u00F8rst ", ""), IF(?sist, "sist ", ""), IF(?dobbelt, "dobbelt", "")) AS ?hvor0)
+  BIND(REPLACE(REPLACE(?hvor0, " +\$", ""), " ", " og ") AS ?hvor)
+  # Til visning: linjeskift og anf\u00F8rselstegn ut, s\u00E5 et utdrag rundt det f\u00F8rste doble mellomrommet, eller slutten
+  BIND(REPLACE(?ren, "[\u000A\u000D\u0009\u0022]", " ") AS ?linje)
+  BIND(IF(?dobbelt,
+          REPLACE(?linje, "^.*?(.{0,30})  +(.{0,30}).*\$", "\u2026\$1\u2423\u2423\$2\u2026", "s"),
+          IF(STRLEN(?linje) > 40, CONCAT("\u2026", SUBSTR(?linje, STRLEN(?linje) - 39)), ?linje)) AS ?utdrag0)
+  BIND(REPLACE(REPLACE(REPLACE(?utdrag0, "^ +", "\u2423"), " +\$", "\u2423"), ",", "\u201A") AS ?vis)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
-  BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
-  BIND(REPLACE(REPLACE(REPLACE(STR(?t), ",", "\u201A"), "^ +", "\u2423"), " +\$", "\u2423") AS ?vis)
-} GROUP BY ?k ?type ?spraak ?vis ORDER BY ?type ?k ?spraak
+} GROUP BY ?k ?hvor ?vis ORDER BY ?k ?vis
 EOF
 )")"
 
-# Bokmål og nynorsk blandet: tekster merket nynorsk (nno) med typiske bokmålsord, og omvendt. Ordene er valgt fordi
-# de bare finnes i den ene målformen («også» og «eg» er tatt ut: «også» er lov på nynorsk, og «eg.» er en forkortelse).
+# Bokmål og nynorsk blandet: tekster merket nynorsk (nno) med ord som kjennetegner bokmål, og omvendt. Ordene står i
+# ontologi/maalform-ord.tsv og er funnet i Grep-dataene selv av scripts/lag-maalform-ord.py: ord som er vanlige i den ene
+# målformen og nesten aldri forekommer i den andre (ord som brukes i begge, som «fag» og «mellom», faller bort).
 # Sitater kan gi treff, for eksempel paragraftitler fra opplæringslova, som er på nynorsk. LK06 er holdt utenfor.
-# Linjeskift og anførselstegn i utdraget byttes ut (escapes, så spørringen er ren ASCII), og komma med ‚ for avvik().
-# 03.12.2026: 18 rader, 8 s.
+# Ordene og spørringen er ren ASCII (escapes), fordi Git Bash på Windows ødelegger andre tegn i curl-argumentet.
+# 03.12.2026: 137 rader med ordene fra lista (18 med en håndplukket liste), 11 s.
+ORD_NOB=$(awk -F'\t' '$1 == "nob" { print $5 }' "$REPO/ontologi/maalform-ord.tsv" | paste -sd'|')
+ORD_NNO=$(awk -F'\t' '$1 == "nno" { print $5 }' "$REPO/ontologi/maalform-ord.tsv" | paste -sd'|')
 avvik "Bokmål og nynorsk blandet" \
   "Teksten er merket bokmål, men har ord som bare finnes på nynorsk, eller omvendt. Enten er teksten lagt på feil målform, eller så er den ikke oversatt helt. Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk." \
   "Kode,Egenskap,Merket som,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
@@ -506,7 +523,7 @@ SELECT ?k ?e ?sprak ?ord ?utdrag WHERE {
   GRAPH <$G_GREP> { ?s ?p ?t FILTER(isLiteral(?t) && LANG(?t) IN ("nno", "nob")) OPTIONAL { ?s u:kode ?kode } }
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
   BIND(LANG(?t) AS ?sprak)
-  BIND(IF(?sprak = "nno", "ikke|hvordan|hva|hvilke|hvilken|noen|mye|ble|jeg", "ikkje|korleis|kva|nokon|mykje|berre|fr\u00E5") AS ?ordliste)
+  BIND(IF(?sprak = "nno", "$ORD_NOB", "$ORD_NNO") AS ?ordliste)
   BIND(CONCAT("(^|[^a-z\u00E6\u00F8\u00E5])(", ?ordliste, ")([^a-z\u00E6\u00F8\u00E5]|\$)") AS ?m)
   FILTER(REGEX(STR(?t), ?m, "i"))
   BIND(LCASE(REPLACE(STR(?t), CONCAT("^.*?", ?m, ".*\$"), "\$2", "is")) AS ?ord)
