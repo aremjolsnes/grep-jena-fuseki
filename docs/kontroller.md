@@ -27,6 +27,7 @@ Rekkefølgen er den samme som i `scripts/nattlig-innlasting.sh`.
 | Datoer med urimelig årstall | Datoer før 1990 eller etter 2100. 1970-01-01 og 2100-12-31 er sandkassens egne verdier for åpne ender og telles ikke. | Sannsynligvis en skrivefeil. Rettes i Grep. |
 | Gyldighet uten kobling | Gyldighetsinformasjon for en kobling som ikke finnes på ressursen. Den kommer ikke med i `urn:graph:normalisert` (N1). | Rettes i Grep. |
 | Verdier med feil format | Egenskaper som skal være dato eller tall (rekkevidden i ontologien), men der verdien ikke passer formatet. N3 lar dem stå som tekst. Viser høyst 200. | Rettes i Grep. |
+| Mellomrom først eller sist i tittel | Tittel, kortform eller yrkestittel på publiserte objekter som begynner eller slutter med mellomrom (vist som ␣). Kompetansemål i LK06 er holdt utenfor. | Rettes i Grep. |
 | Bygger på læreplan som ikke gjelder | Kompetansemål i en læreplan som gjelder i dag, som bygger på (`u:bygger-paa`) mål i en læreplan som ikke gjelder lenger. Én rad per par av læreplaner. | Vurderes av de fagansvarlige. Se [avvik-bygger-paa.md](avvik-bygger-paa.md). |
 | Verneverdige tradisjonshåndverksfag: udir.no og Grep er ulike | Lista over verneverdige tradisjonshåndverksfag på udir.no mot merkelappen `d:verneverdig_tradisjonshaandverk` i Grep (`scripts/sjekk-verneverdige.py`). | Et menneske avgjør om lista eller Grep skal rettes. |
 

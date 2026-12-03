@@ -408,6 +408,31 @@ SELECT ?r ?p ?v WHERE {
 EOF
 )")"
 
+# Titler med mellomrom først eller sist, på publiserte objekter. Én rad per kode, språk og verdi, slik at tittel og
+# kortform med samme verdi blir én rad. Mellomrommene vises som ␣, og komma byttes med ‚ fordi avvik() deler på komma.
+# Kompetansemål i LK06 (u:kompetansemaal) er holdt utenfor: over 3 000 av dem har det, og planene er på vei ut.
+# Tegnene står som \u-escapes, så spørringen er ren ASCII (Git Bash på Windows ødelegger dem i curl-argumentet).
+# 03.12.2026: 110 rader, 2,5 s.
+avvik "Mellomrom først eller sist i tittel" \
+  "Tittel, kortform eller yrkestittel på et publisert objekt begynner eller slutter med mellomrom (vist som ␣). Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når tittelen settes sammen med annen tekst. Rettes i Grep." \
+  "Kode,Type,Egenskap,Språk,Verdi" "$(sporr_alle "$(cat <<EOF
+PREFIX u: <http://psi.udir.no/ontologi/kl06/>
+SELECT ?k ?type (GROUP_CONCAT(?e; separator=" og ") AS ?egenskaper) ?spraak ?vis WHERE {
+  GRAPH <$G_GREP> {
+    ?s ?p ?t ; a ?type ; u:status <https://data.udir.no/kl06/v201906/status/status_publisert>
+    VALUES ?p { u:tittel u:kortform u:yrkestittel }
+    OPTIONAL { ?s u:kode ?kode }
+  }
+  FILTER(?type != u:kompetansemaal)
+  FILTER(STRSTARTS(STR(?t), " ") || STRENDS(STR(?t), " "))
+  BIND(COALESCE(?kode, STR(?s)) AS ?k)
+  BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
+  BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
+  BIND(REPLACE(REPLACE(REPLACE(STR(?t), ",", "\u201A"), "^ +", "\u2423"), " +\$", "\u2423") AS ?vis)
+} GROUP BY ?k ?type ?spraak ?vis ORDER BY ?type ?k ?spraak
+EOF
+)")"
+
 # Ontologien (ontologi/grep.ttl) skal beskrive dataene slik de er. De tre kontrollene under fanger opp når Grep
 # endrer seg, slik at ontologien kan oppdateres. Alle ga tomt svar 17.11.2026, på til sammen omtrent 7 s.
 avvik "Egenskap mangler i ontologien" \
