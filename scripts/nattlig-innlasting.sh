@@ -396,13 +396,14 @@ avvik "Endringsloggen stemmer ikke med dataene" \
 # u:bygger-paa fra en læreplan som gjelder i dag, til mål i en læreplan som ikke gjelder lenger.
 # «Gjelder» = et opplæringsfag har læreplanen som laereplan-referanse med gyldighet (N1) som omfatter dagens dato.
 # Én rad per par av læreplaner, med antall mål og ett eksempel. Tok 43 s i prod 12.11.2026.
+# Status (publisert/utgått) for begge læreplanene er med, og rapporten er gruppert etter dem (07.12.2026).
 avvik "Bygger på læreplan som ikke gjelder" \
-  "Kompetansemål i en læreplan som gjelder i dag, bygger på (u:bygger-paa) mål i en læreplan som ikke gjelder lenger. Stemmer for elever som hadde den gamle læreplanen, men blir feil for senere kull. Bør vurderes av de fagansvarlige. Oversikt: docs/avvik-bygger-paa.md." \
-  "Læreplan,Bygger på,Mål,Eksempel" "$(kontroll sporr_alle "$(cat <<EOF
+  "Kompetansemål i en læreplan som gjelder i dag, bygger på (u:bygger-paa) mål i en læreplan som ikke gjelder lenger. Stemmer for elever som hadde den gamle læreplanen, men blir feil for senere kull. Bør vurderes av de fagansvarlige. Oversikt: docs/avvik-bygger-paa.md. Gruppert etter status for læreplanen og for den den bygger på." \
+  "Læreplan,Status læreplan,Bygger på,Status bygger på,Mål,Eksempel" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-SELECT ?lp ?flp (COUNT(*) AS ?antall) (CONCAT(SAMPLE(?kmKode), " -> ", SAMPLE(?fKode)) AS ?eksempel) WHERE {
+SELECT ?lp ?stLp ?flp ?stFlp (COUNT(*) AS ?antall) (CONCAT(SAMPLE(?kmKode), " -> ", SAMPLE(?fKode)) AS ?eksempel) WHERE {
   { SELECT DISTINCT ?lp WHERE {
       GRAPH <$G_NORM> { ?of udir:gyldighet ?g . ?g udir:relasjon u:laereplan-referanse ;
                           udir:objekt ?lp ; udir:gyldigFra ?a ; udir:gyldigTil ?b }
@@ -411,12 +412,16 @@ SELECT ?lp ?flp (COUNT(*) AS ?antall) (CONCAT(SAMPLE(?kmKode), " -> ", SAMPLE(?f
     ?lp a u:laereplan_lk20 .
     ?km u:tilhoerer-laereplan ?lp ; u:bygger-paa ?f ; u:kode ?kmKode .
     ?f u:tilhoerer-laereplan ?flp ; u:kode ?fKode .
+    OPTIONAL { ?lp u:status ?s1 }
+    OPTIONAL { ?flp u:status ?s2 }
   }
+  BIND(COALESCE(REPLACE(STRAFTER(STR(?s1), "status_"), "utgaatt", "utg\u00E5tt"), "-") AS ?stLp)
+  BIND(COALESCE(REPLACE(STRAFTER(STR(?s2), "status_"), "utgaatt", "utg\u00E5tt"), "-") AS ?stFlp)
   FILTER NOT EXISTS {
     GRAPH <$G_NORM> { ?of2 udir:gyldighet ?g2 . ?g2 udir:relasjon u:laereplan-referanse ;
                         udir:objekt ?flp ; udir:gyldigFra ?a2 ; udir:gyldigTil ?b2 }
     FILTER(?a2 <= xsd:date(SUBSTR(STR(NOW()), 1, 10)) && xsd:date(SUBSTR(STR(NOW()), 1, 10)) <= ?b2) }
-} GROUP BY ?lp ?flp ORDER BY ?lp ?flp
+} GROUP BY ?lp ?stLp ?flp ?stFlp ORDER BY ?stLp ?stFlp ?lp ?flp
 EOF
 )")"
 
@@ -478,7 +483,7 @@ SELECT ?r ?p ?v WHERE {
 EOF
 )")"
 
-# Mellomrom først, sist eller dobbelt i tekstverdier (alle egenskaper), på objekter som ikke er utgått. Målet er å
+# Mellomrom først, sist eller dobbelt i tekstverdier (alle egenskaper). Målet er å
 # fjerne unødige mellomrom. Først og sist gjelder teksten uten HTML-tagger. Dobbelt finnes på to måter:
 #   dobbelt           to mellomrom rett etter hverandre i teksten slik den er lagret
 #   dobbelt ved tagg  mellomrom på begge sider av en tagg («ord </b> ord»); usynlig i HTML, men blir dobbelt hos
@@ -500,20 +505,22 @@ EOF
 # 3 sist og dobbelt, 1 dobbelt ved tagg). Med U+00A0: 402 rader, 10 s (215 sist, 177 dobbelt, 7 sist og dobbelt, 1 først,
 # 1 først og sist, 1 dobbelt ved tagg); 145 av dem har U+00A0, de fleste en tittel som slutter med det.
 # Med læreplan og kompetansemålsett (04.12.2026): 402 rader, 12 s; 155 med læreplan (72 læreplaner).
+# Utgåtte er med fra 07.12.2026, gruppert etter status: publisert først, så utgått.
 avvik "Mellomrom først, sist eller dobbelt" \
-  "En tekst begynner eller slutter med mellomrom, eller har to mellomrom etter hverandre (vist som ␣ i utdraget). Ikke-brytende mellomrom (vist som ⍽) regnes med. Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når teksten settes sammen med annen tekst. «Dobbelt ved tagg» betyr mellomrom på begge sider av en HTML-tagg (vist som ¦), som blir to mellomrom når taggene fjernes. Fjern det ene. Rettes i Grep." \
-  "Læreplan,Kompetansemålsett,Kode,Egenskap,Språk,Hvor,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
+  "En tekst begynner eller slutter med mellomrom, eller har to mellomrom etter hverandre (vist som ␣ i utdraget). Ikke-brytende mellomrom (vist som ⍽) regnes med. Det synes ikke på skjermen, men gir feil ved sortering, søk og sammenligning, og når teksten settes sammen med annen tekst. «Dobbelt ved tagg» betyr mellomrom på begge sider av en HTML-tagg (vist som ¦), som blir to mellomrom når taggene fjernes. Fjern det ene. Publiserte står først, så utgåtte. Rettes i Grep." \
+  "Læreplan,Kompetansemålsett,Kode,Status,Egenskap,Språk,Hvor,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
 SELECT (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINCT ?kms0; separator=" ") AS ?kms)
-       ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?hvor ?vis WHERE {
+       ?k ?status (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?hvor ?vis WHERE {
   GRAPH <$G_GREP> {
     ?s ?p ?t
     FILTER(isLiteral(?t) && DATATYPE(?t) IN (<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString>, <http://www.w3.org/2001/XMLSchema#string>))
-    FILTER NOT EXISTS { ?s u:status <https://data.udir.no/kl06/v201906/status/status_utgaatt> }
+    OPTIONAL { ?s u:status ?st }
     OPTIONAL { ?s u:kode ?kode }
   }
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
+  BIND(COALESCE(REPLACE(STRAFTER(STR(?st), "status_"), "utgaatt", "utg\u00E5tt"), "-") AS ?status)
   BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
   # Ikke-brytende mellomrom (U+00A0, ogs\u00E5 som entitet) regnes som mellomrom. Alene, som i 10\u00A0%, er det riktig.
   BIND(REPLACE(STR(?t), "&(nbsp|#160|#x0*a0);", "\u00A0", "i") AS ?norm)
@@ -550,7 +557,7 @@ SELECT (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINC
   BIND(REPLACE(REPLACE(REPLACE(?utdrag0, "^ +", "\u2423"), " +\$", "\u2423"), ",", "\u201A") AS ?vis)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
-} GROUP BY ?k ?hvor ?vis ORDER BY (MIN(COALESCE(?lp0, ?k))) (MIN(COALESCE(?kms0, ""))) ?k ?vis
+} GROUP BY ?k ?status ?hvor ?vis ORDER BY ?status (MIN(COALESCE(?lp0, ?k))) (MIN(COALESCE(?kms0, ""))) ?k ?vis
 EOF
 )")"
 
