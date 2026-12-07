@@ -557,22 +557,24 @@ EOF
 # Grav aksent der det skal være akutt: «idè» for «idé», «èn» for «én». Grav aksent brukes nesten ikke i norsk.
 # è, ì og ù flagges overalt. ò flagges bare utenfor nynorsk, fordi Nynorskordboka har ò i tillatte former (òg, ròte,
 # hòl, fòr); default er utelatt for ò, fordi den ofte er en kopi av nno. à er utelatt (à som i «4 à 5» er riktig).
-# Samme utvalg som mellomromskontrollen: ikke utgått, ikke LK06. Én rad per kode og ord.
+# Utgåtte er med (07.12.2026), men gruppert etter status: publisert først, så utgått. LK06 er holdt utenfor.
+# Én rad per kode og ord.
 # Tegnene står som escapes, så spørringen er ren ASCII. 03.12.2026: idè (BLDV101, BLD5Z02, KV983) og èn (5 koder).
 avvik "Grav aksent der det skal være akutt" \
-  "Et ord har grav aksent (è) der norsk har akutt (é), for eksempel «idè» for «idé» og «èn» for «én». Nynorske former med ò som Nynorskordboka tillater (òg, ròte, hòl), er ikke med. Rettes i Grep." \
-  "Kode,Egenskap,Språk,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
+  "Et ord har grav aksent (è) der norsk har akutt (é), for eksempel «idè» for «idé» og «èn» for «én». Nynorske former med ò som Nynorskordboka tillater (òg, ròte, hòl), er ikke med. Publiserte står først, så utgåtte. Rettes i Grep." \
+  "Status,Kode,Egenskap,Språk,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
-SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?ord (SAMPLE(?vis) AS ?utdrag) WHERE {
+SELECT ?status ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CONCAT(DISTINCT ?spraak; separator=" ") AS ?spraakene) ?ord (SAMPLE(?vis) AS ?utdrag) WHERE {
   GRAPH <$G_GREP> {
     ?s ?p ?t
     FILTER(isLiteral(?t) && DATATYPE(?t) IN (<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString>, <http://www.w3.org/2001/XMLSchema#string>))
     FILTER(REGEX(STR(?t), "[\u00E8\u00EC\u00F9\u00C8\u00CC\u00D9\u00F2\u00D2]"))
-    FILTER NOT EXISTS { ?s u:status <https://data.udir.no/kl06/v201906/status/status_utgaatt> }
+    OPTIONAL { ?s u:status ?st }
     OPTIONAL { ?s u:kode ?kode }
   }
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
+  BIND(COALESCE(REPLACE(STRAFTER(STR(?st), "status_"), "utgaatt", "utg\u00E5tt"), "-") AS ?status)
   BIND(IF(LANG(?t) = "", "-", LANG(?t)) AS ?spraak)
   BIND(IF(?spraak IN ("nob", "eng", "sme", "-"), "[\u00E8\u00EC\u00F9\u00C8\u00CC\u00D9\u00F2\u00D2]", "[\u00E8\u00EC\u00F9\u00C8\u00CC\u00D9]") AS ?klasse)
   BIND(CONCAT("[^ ,.;:!?()\u0022]*", ?klasse, "[^ ,.;:!?()\u0022]*") AS ?ordmonster)
@@ -583,7 +585,7 @@ SELECT ?k (GROUP_CONCAT(DISTINCT ?e; separator=" og ") AS ?egenskaper) (GROUP_CO
   BIND(REPLACE(?utdrag0, ",", "\u201A") AS ?vis)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
-} GROUP BY ?k ?ord ORDER BY ?k ?ord
+} GROUP BY ?status ?k ?ord ORDER BY ?status ?k ?ord
 EOF
 )")"
 
@@ -595,18 +597,21 @@ EOF
 # 03.12.2026: 137 rader med ordene fra lista (18 med en håndplukket liste), 11 s.
 # Læreplan og kompetansemålsett er med og sorterer rapporten, så den kan sendes til de fagansvarlige læreplan for
 # læreplan. Kolonnene viser bare det objektet tilhører: læreplaner, globale verb og fagkoder har ingen læreplan.
+# Rapporten er gruppert etter objektets status (07.12.2026): publisert først, så utgått.
 ORD_NOB=$(awk -F'\t' '$1 == "nob" { print $5 }' "$REPO/ontologi/maalform-ord.tsv" | paste -sd'|')
 ORD_NNO=$(awk -F'\t' '$1 == "nno" { print $5 }' "$REPO/ontologi/maalform-ord.tsv" | paste -sd'|')
 avvik "Bokmål og nynorsk blandet" \
-  "Teksten er merket bokmål, men har ord som bare finnes på nynorsk, eller omvendt. Enten er teksten lagt på feil målform, eller så er den ikke oversatt helt. Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk." \
-  "Læreplan,Kompetansemålsett,Kode,Egenskap,Merket som,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
+  "Teksten er merket bokmål, men har ord som bare finnes på nynorsk, eller omvendt. Enten er teksten lagt på feil målform, eller så er den ikke oversatt helt. Sitater kan gi treff, for eksempel fra opplæringslova, som er på nynorsk. Publiserte står først, så utgåtte." \
+  "Status,Læreplan,Kompetansemålsett,Kode,Egenskap,Merket som,Ord,Utdrag" "$(kontroll sporr_alle "$(cat <<EOF
 PREFIX u: <http://psi.udir.no/ontologi/kl06/>
 PREFIX udir: <http://psi.udir.no/ontologi/>
-SELECT (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINCT ?kms0; separator=" ") AS ?kms)
+SELECT ?status (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINCT ?kms0; separator=" ") AS ?kms)
        ?k ?e ?sprak ?ord ?utdrag WHERE {
   GRAPH <$G_GREP> {
     ?s ?p ?t FILTER(isLiteral(?t) && LANG(?t) IN ("nno", "nob")) OPTIONAL { ?s u:kode ?kode }
+    OPTIONAL { ?s u:status ?st }
   }
+  BIND(COALESCE(REPLACE(STRAFTER(STR(?st), "status_"), "utgaatt", "utg\u00E5tt"), "-") AS ?status)
   FILTER NOT EXISTS { GRAPH <$G_UTLEDET> { ?s udir:revisjon udir:LK06 } }  # LK06 er historie
   BIND(LANG(?t) AS ?sprak)
   BIND(IF(?sprak = "nno", "$ORD_NOB", "$ORD_NNO") AS ?ordliste)
@@ -627,7 +632,7 @@ SELECT (GROUP_CONCAT(DISTINCT ?lp0; separator=" ") AS ?lp) (GROUP_CONCAT(DISTINC
   BIND(SUBSTR(REPLACE(REPLACE(?ren, CONCAT("^.*?(.{0,40})", ?m, "(.{0,40}).*\$"), "\u2026\$1\$2\$3\$4\$5\u2026", "is"), ",", "\u201A"), 1, 120) AS ?utdrag)
   BIND(COALESCE(?kode, STR(?s)) AS ?k)
   BIND(STRAFTER(STR(?p), "kl06/") AS ?e)
-} GROUP BY ?k ?e ?sprak ?ord ?utdrag ORDER BY (MIN(COALESCE(?lp0, ?k))) (MIN(COALESCE(?kms0, ""))) ?e ?k
+} GROUP BY ?status ?k ?e ?sprak ?ord ?utdrag ORDER BY ?status (MIN(COALESCE(?lp0, ?k))) (MIN(COALESCE(?kms0, ""))) ?e ?k
 EOF
 )")"
 
