@@ -70,7 +70,7 @@ def case_uuid(psi):
 
 
 def case_tid(verdi):
-    """Grep har sist-endret uten tidssone og med sju desimaler. Tolkes som UTC (ikke bekreftet)."""
+    """Grep har sist-endret uten tidssone og med sju desimaler. Tidene er UTC (bekreftet 2026-12-11)."""
     if not verdi:
         return ''
     if re.search(r'(Z|[+-]\d\d:\d\d)$', verdi):

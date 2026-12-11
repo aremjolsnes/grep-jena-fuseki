@@ -60,7 +60,7 @@ found a published RDF vocabulary for 1.1. The attribute names are mostly the sam
 | `u:uri` | `uri`, and `identifier` is derived from it (see below) |
 | `u:kode` | `humanCodingScheme`. `CFDocument` has no such attribute, so the curriculum code goes in `notes`. |
 | `u:tittel` | `fullStatement` (`CFItem`) and `title` (`CFDocument`), in the language the curriculum was adopted in |
-| `u:sist-endret` | `lastChangeDateTime` |
+| `u:sist-endret` | `lastChangeDateTime`. Grep gives no time zone, but the times are UTC, so the script adds `Z`. |
 | `u:rekkefoelge` | `sequenceNumber` on the `isChildOf` association |
 | `u:etter-aarstrinn` | `educationLevel`, with Grep's short form ("10. trinn", "vg1") |
 | `u:fastsatt-spraak` | `language` (nob, nno, sme …) |
@@ -211,8 +211,6 @@ a `precedes` association from a competence aim in another curriculum is in that 
 
 ## Open questions
 
-- **Time zone.** Grep gives `sist-endret` without a time zone. The script treats the times as UTC. This is not
-  confirmed.
 - **educationLevel.** CASE has no fixed code list. American tools often use the CEDS codes ("09", "10"), but the
   Norwegian 10th grade (10. trinn) is not the same as American "grade 10". The sandbox uses Grep's short form.
 - **Language.** The packages are in the language the curriculum was adopted in. An English package can be made

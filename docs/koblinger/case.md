@@ -59,7 +59,7 @@ funnet et publisert RDF-vokabular for 1.1. Navnene på feltene er stort sett de 
 | `u:uri` | `uri`, og `identifier` lages av den (se under) |
 | `u:kode` | `humanCodingScheme`. `CFDocument` har ikke feltet, så læreplankoden står i `notes`. |
 | `u:tittel` | `fullStatement` (`CFItem`) og `title` (`CFDocument`), i fastsatt språk |
-| `u:sist-endret` | `lastChangeDateTime` |
+| `u:sist-endret` | `lastChangeDateTime`. Grep oppgir ikke tidssone, men tidene er UTC, så skriptet legger til `Z`. |
 | `u:rekkefoelge` | `sequenceNumber` på `isChildOf`-koblingen |
 | `u:etter-aarstrinn` | `educationLevel`, med Greps kortform («10. trinn», «vg1») |
 | `u:fastsatt-spraak` | `language` (nob, nno, sme …) |
@@ -210,7 +210,6 @@ fra et kompetansemål i en annen læreplan står i pakken til den andre lærepla
 
 ## Åpne spørsmål
 
-- **Tidssone.** Grep oppgir `sist-endret` uten tidssone. Skriptet tolker tidene som UTC. Det er ikke bekreftet.
 - **educationLevel.** CASE har ingen fast kodeliste. Amerikanske verktøy bruker ofte CEDS-kodene («09», «10»),
   men 10. trinn er ikke det samme som amerikansk «grade 10». Sandkassen bruker Greps kortform.
 - **Språk.** Pakkene er i fastsatt språk. En engelsk pakke kan lages der oversettelsen finnes, med

@@ -87,7 +87,7 @@ u:beskrivelse udir:caseFelt case:notes ;
     rdfs:comment "Beskrivelsen av kjerneelementet, uten HTML."@nb .
 
 u:sist-endret udir:caseFelt case:lastChangeDateTime ;
-    rdfs:comment "Grep oppgir ikke tidssone. Tolkes som UTC (ikke bekreftet)."@nb .
+    rdfs:comment "Grep oppgir ikke tidssone, men tidene er UTC (bekreftet 2026-12-11). Skriptet legger til Z."@nb .
 
 u:rekkefoelge udir:caseFelt case:sequenceNumber ;
     rdfs:comment "På isChildOf-koblingen."@nb .
