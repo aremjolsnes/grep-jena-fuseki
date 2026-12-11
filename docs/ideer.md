@@ -18,7 +18,7 @@ Status: 🔜 påbegynt · 💡 idé · ✅ gjort
 | 9 | [Demo for AI: fra fagkode til prompt](#9-demo-for-ai-fra-fagkode-til-prompt) | ✅ |
 | 10 | [Grunnlag for en veiledning om koblinger](#10-grunnlag-for-en-veiledning-om-koblinger) | 💡 |
 | 11 | [Udirs nettsider mot Grep](#11-udirs-nettsider-mot-grep) | 🔜 verneverdige tradisjonshåndverksfag ✅ |
-| 12 | [CASE-API](#12-case-api) | 🔜 pakkene lages ✅, publisering 💡 |
+| 12 | [CASE-API](#12-case-api) | ✅ |
 
 Prioritert 2026-11-10: NUS (under 4, ✅ samme dag), så 9, så 10, så SHACL (5). Småting: R6 (8) og de 9 programområdene uten STYRK-kobling.
 
@@ -310,5 +310,5 @@ edtech-verktøy som støtter CASE, kan lese norske læreplaner direkte.
 83 383 koblinger, også de 23 940 til ESCO). Kartleggingen står i `ontologi/case.ttl`, som lastes inn i
 `urn:graph:ontologi`. Flyttet hit fra grep-mcp-mockup. Dokumentert i [koblinger/case.md](koblinger/case.md).
 
-💡 Publisering: en rute som serverer pakkene (for eksempel i sparql-workbench) og nattlig kjøring av skriptet.
-Åpne spørsmål står i dokumentasjonen.
+✅ 2026-12-11, publisering: den nattlige jobben legger pakkene i grenen `case-pakker`, og sparql-workbench serverer
+dem på `https://sparql.mjolne.com/ims/case/v1p1/`. Åpne spørsmål står i dokumentasjonen.

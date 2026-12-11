@@ -27,9 +27,11 @@ The API is a set of `GET` calls under `/ims/case/v1p1/`, for example `CFPackages
 
 ## How it is set up in the sandbox
 
-There are two parts:
+There are three parts:
 
-- **`scripts/lag-case.py`** reads from the sandbox and makes one package per curriculum, as JSON files.
+- **`scripts/lag-case.py`** reads from the sandbox and makes one package per curriculum, as JSON files. The nightly
+  job runs the script after the load and puts the files in the `case-pakker` branch.
+- **The CASE API** at `https://sparql.mjolne.com/ims/case/v1p1/` serves the files (see [the API](#the-api)).
 - **`ontologi/case.ttl`** describes the mapping, so it can be read and queried in the graph. The file is loaded
   into `urn:graph:ontologi` together with the rest of the ontology.
 
@@ -148,6 +150,13 @@ The package has the same 96 items: 4 sets, 89 competence aims and 3 core element
 
 ## Making the packages
 
+The nightly job (`.github/workflows/ingest-data.yml`, job `case`) makes the packages after the load and puts them in
+the [`case-pakker`](https://github.com/aremjolsnes/grep-jena-fuseki/tree/case-pakker) branch. The branch is
+overwritten each time, so it does not grow. If the check in the script finds errors, nothing is published, and the
+previous version stays.
+
+Locally:
+
 ```
 python -I -X utf8 scripts/lag-case.py --ut case-ut
 python -I -X utf8 scripts/lag-case.py --ut case-ut --laereplan SAF01-04
@@ -157,22 +166,50 @@ The script only uses `/ds/query` and takes about 20 seconds for all curricula. I
 
 | File | Content |
 |---|---|
-| `CFPackages/<uuid>.json` | One package per curriculum (the response to `CFPackages/{id}`) |
-| `CFDocuments.json` | All `CFDocument`s (the response to `CFDocuments`) |
-| `indeks.json` | From UUID to package for items and associations, and from curriculum code to UUID |
+| `CFPackages/<uuid>.json` | One package per curriculum |
+| `CFDocuments.json` | All `CFDocument`s |
+| `CFItemTypes.json` | The three item types |
+| `laereplaner.json` | From curriculum code to the package UUID |
+| `indeks/<xx>.json` | From UUID to the package, for items and associations. Split on the first two characters of the UUID, so a lookup does not have to load the whole index (256 files of about 30 kB). |
 
 In total it is about 60 MB. Every package is checked: required attributes, the UUID pattern, the date format and
 unique identifiers. If the script finds errors, it prints them and exits with code 1.
 
-## What remains
+## The API
 
-The packages are made, but not yet published. For a CASE tool to read them, we need:
+The API lives in sparql-workbench (`app/ims/case/v1p1/[...sti]/route.ts`). It is open, read-only, and answers with
+the CORS header `Access-Control-Allow-Origin: *`, so it can be used straight from a browser.
 
-1. **An address.** For example a route in sparql-workbench, `https://sparql.mjolne.com/ims/case/v1p1/...`, that
-   reads the files. `CFItems/{id}` and `CFItemAssociations/{id}` look up `indeks.json`.
-2. **A nightly run.** The script runs after the load, and the files are placed where the route reads them.
+| Call | Response |
+|---|---|
+| `GET /ims/case/v1p1/CFDocuments` | All curricula. `limit` and `offset` work. |
+| `GET /ims/case/v1p1/CFDocuments/{id}` | One curriculum, with `CFPackageURI` |
+| `GET /ims/case/v1p1/CFPackages/{id}` | The whole curriculum |
+| `GET /ims/case/v1p1/CFItems/{id}` | One competence aim set, competence aim or core element, with `CFDocumentURI` |
+| `GET /ims/case/v1p1/CFItemAssociations/{id}` | The item and the associations to and from it in the curriculum |
+| `GET /ims/case/v1p1/CFAssociations/{id}` | One association |
+| `GET /ims/case/v1p1/CFItemTypes/{id}` | One item type |
 
-Open questions:
+`{id}` is the UUID, that is UUID v5 of the PSI. Unknown identifiers give 404 with `unknownobject` in the CASE format
+(`imsx_StatusInfo`), and anything that is not a UUID gives 400. `CFSubjects`, `CFConcepts`, `CFLicenses`,
+`CFRubrics` and `CFAssociationGroupings` are not supported. Nor are the filters `sort`, `orderBy`, `filter` and
+`fields`.
+
+Example: the whole social studies curriculum (SAF01-05) as one package:
+
+```
+python -c "import uuid; print(uuid.uuid5(uuid.NAMESPACE_URL, 'http://psi.udir.no/kl06/SAF01-05'))"
+curl https://sparql.mjolne.com/ims/case/v1p1/CFPackages/<the uuid above>
+```
+
+`laereplaner.json` in the `case-pakker` branch has the UUIDs for all curriculum codes.
+
+**Speed.** The route fetches the files from the branch, keeps them in memory for an hour and lets Vercel's CDN cache
+the responses for an hour (and serve an older response for up to a day while it fetches a new one). A response that
+is not cached takes about 0.2–0.5 seconds. `CFItemAssociations` only includes associations from the same curriculum:
+a `precedes` association from a competence aim in another curriculum is in that other curriculum's package.
+
+## Open questions
 
 - **Time zone.** Grep gives `sist-endret` without a time zone. The script treats the times as UTC. This is not
   confirmed.

@@ -16,7 +16,13 @@ av PSI-en med UUID v5 (URL-navnerommet). Samme PSI gir alltid samme UUID.
 Skriptet leser bare fra Sandkassen (/ds/query). Det skriver i <mappe>:
     CFPackages/<uuid>.json   én pakke per læreplan
     CFDocuments.json         alle CFDocument, for getAllCFDocuments
-    indeks.json              UUID → pakke for CFItems og CFAssociations, og læreplankode → UUID
+    CFItemTypes.json         de tre elementtypene
+    laereplaner.json         læreplankode → pakkens UUID
+    indeks/<xx>.json         UUID → pakkens UUID for CFItems og CFAssociations, delt på de to første tegnene
+                             i UUID-en (256 små filer, slik at et oppslag ikke må laste hele indeksen)
+
+Pakkene publiseres i grenen case-pakker av den nattlige jobben (.github/workflows/ingest-data.yml), og
+sparql-workbench serverer dem som CASE-API på /ims/case/v1p1/.
 
 Alle pakker kontrolleres (påkrevde felt, UUID-mønster, unike id-er). Feil gir exit-kode 1.
 """
@@ -318,23 +324,25 @@ def main():
     pakker = bygg(hent(a.laereplan))
     feil = [f for kode, p in pakker for f in kontroller(kode, p)]
 
+    def skriv(navn, data):
+        with open(os.path.join(a.ut, navn), 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+
     os.makedirs(os.path.join(a.ut, 'CFPackages'), exist_ok=True)
-    indeks = {'laereplaner': {}, 'CFItems': {}, 'CFAssociations': {}}
-    dokumenter = []
+    os.makedirs(os.path.join(a.ut, 'indeks'), exist_ok=True)
+    laereplaner, indeks, dokumenter = {}, collections.defaultdict(dict), []
     for kode, p in pakker:
         pid = p['CFDocument']['identifier']
-        with open(os.path.join(a.ut, 'CFPackages', pid + '.json'), 'w', encoding='utf-8') as f:
-            json.dump(p, f, ensure_ascii=False, separators=(',', ':'))
+        skriv(os.path.join('CFPackages', pid + '.json'), p)
         dokumenter.append(p['CFDocument'])
-        indeks['laereplaner'][kode] = pid
-        for i in p['CFItems']:
-            indeks['CFItems'].setdefault(i['identifier'], pid)
-        for k in p['CFAssociations']:
-            indeks['CFAssociations'].setdefault(k['identifier'], pid)
-    with open(os.path.join(a.ut, 'CFDocuments.json'), 'w', encoding='utf-8') as f:
-        json.dump({'CFDocuments': dokumenter}, f, ensure_ascii=False, separators=(',', ':'))
-    with open(os.path.join(a.ut, 'indeks.json'), 'w', encoding='utf-8') as f:
-        json.dump(indeks, f, ensure_ascii=False, separators=(',', ':'))
+        laereplaner[kode] = pid
+        for o in p['CFItems'] + p['CFAssociations']:
+            indeks[o['identifier'][:2]].setdefault(o['identifier'], pid)
+    skriv('CFDocuments.json', {'CFDocuments': dokumenter})
+    skriv('CFItemTypes.json', {'CFItemTypes': [elementtype(k) for k in ELEMENTTYPER]})
+    skriv('laereplaner.json', laereplaner)
+    for del_, innhold in indeks.items():
+        skriv(os.path.join('indeks', del_ + '.json'), innhold)
 
     typer = collections.Counter(k['associationType'] for _, p in pakker for k in p['CFAssociations'])
     print('%d pakker, %d CFItems, %d CFAssociations (%s)' % (

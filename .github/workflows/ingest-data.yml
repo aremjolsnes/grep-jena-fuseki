@@ -81,6 +81,37 @@ jobs:
           FUSEKI_URL: ${{ secrets.FUSEKI_PROD_URL }}
         run: python3 scripts/test-eksempler.py
 
+  # Grep i CASE-format (docs/koblinger/case.md): pakkene lages av dataene som nettopp ble lastet inn, og legges i
+  # grenen case-pakker, der sparql-workbench henter dem (/ims/case/v1p1/). Grenen overskrives hver gang, så den
+  # vokser ikke. Finner kontrollen i skriptet feil, publiseres ingenting, og forrige versjon blir stående.
+  case:
+    runs-on: ubuntu-latest
+    needs: ingest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Lag CASE-pakkene
+        env:
+          FUSEKI_URL: ${{ secrets.FUSEKI_PROD_URL }}
+        run: python3 -X utf8 scripts/lag-case.py --ut "${{ runner.temp }}/case"
+
+      - name: Publiser i grenen case-pakker
+        run: |
+          cd "${{ runner.temp }}/case"
+          printf '%s\n' "# CASE-pakker" "" \
+            "Generert av scripts/lag-case.py i den nattlige jobben. Ikke rediger for hånd." \
+            "Se docs/koblinger/case.md på main. Lisens: NLOD 2.0. Pakker med ESCO-koblinger:" \
+            "This service uses the ESCO classification of the European Commission." > README.md
+          git init -q -b case-pakker
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CASE-pakker $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" case-pakker
+
   # GitHub deaktiverer planlagte workflows når repoet har vært uten aktivitet i 60 dager
   # (det skjedde i mai 2026). Denne jobben lager en tom commit når siste commit er eldre
   # enn 50 dager. "[skip ci]" hindrer at commiten trigger deploy.yml (ny Fly-deploy).

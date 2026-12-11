@@ -26,9 +26,11 @@ API-et er en samling `GET`-kall under `/ims/case/v1p1/`, for eksempel `CFPackage
 
 ## Slik ligger det i sandkassen
 
-Det er to deler:
+Det er tre deler:
 
-- **`scripts/lag-case.py`** leser fra Sandkassen og lager én pakke per læreplan, som JSON-filer.
+- **`scripts/lag-case.py`** leser fra Sandkassen og lager én pakke per læreplan, som JSON-filer. Den nattlige
+  jobben kjører skriptet etter innlastingen og legger filene i grenen `case-pakker`.
+- **CASE-API-et** på `https://sparql.mjolne.com/ims/case/v1p1/` serverer filene (se [API-et](#api-et)).
 - **`ontologi/case.ttl`** beskriver kartleggingen, slik at den kan leses og spørres i grafen. Filen lastes inn i
   `urn:graph:ontologi` sammen med resten av ontologien.
 
@@ -147,6 +149,13 @@ Pakken har de samme 96 elementene: 4 sett, 89 kompetansemål og 3 kjerneelemente
 
 ## Lage pakkene
 
+Den nattlige jobben (`.github/workflows/ingest-data.yml`, jobben `case`) lager pakkene etter innlastingen og legger
+dem i grenen [`case-pakker`](https://github.com/aremjolsnes/grep-jena-fuseki/tree/case-pakker). Grenen overskrives
+hver gang, så den vokser ikke. Finner kontrollen i skriptet feil, publiseres ingenting, og forrige versjon blir
+stående.
+
+Lokalt:
+
 ```
 python -I -X utf8 scripts/lag-case.py --ut case-ut
 python -I -X utf8 scripts/lag-case.py --ut case-ut --laereplan SAF01-04
@@ -156,22 +165,50 @@ Skriptet bruker bare `/ds/query` og tar omtrent 20 sekunder for alle læreplanen
 
 | Fil | Innhold |
 |---|---|
-| `CFPackages/<uuid>.json` | Én pakke per læreplan (svaret på `CFPackages/{id}`) |
-| `CFDocuments.json` | Alle `CFDocument` (svaret på `CFDocuments`) |
-| `indeks.json` | Fra UUID til pakke for elementer og koblinger, og fra læreplankode til UUID |
+| `CFPackages/<uuid>.json` | Én pakke per læreplan |
+| `CFDocuments.json` | Alle `CFDocument` |
+| `CFItemTypes.json` | De tre elementtypene |
+| `laereplaner.json` | Fra læreplankode til pakkens UUID |
+| `indeks/<xx>.json` | Fra UUID til pakken, for elementer og koblinger. Delt på de to første tegnene i UUID-en, slik at et oppslag ikke må laste hele indeksen (256 filer på omtrent 30 kB). |
 
 Til sammen er det omtrent 60 MB. Hver pakke kontrolleres: påkrevde felt, UUID-mønsteret, datoformatet og unike
 id-er. Finner skriptet feil, skriver det dem ut og avslutter med kode 1.
 
-## Det som gjenstår
+## API-et
 
-Pakkene lages, men publiseres ikke ennå. For at et CASE-verktøy skal kunne lese dem, trengs:
+API-et ligger i sparql-workbench (`app/ims/case/v1p1/[...sti]/route.ts`). Det er åpent, bare for lesing, og svarer
+med CORS-hodet `Access-Control-Allow-Origin: *`, så det kan brukes rett fra en nettleser.
 
-1. **En adresse.** For eksempel en rute i sparql-workbench, `https://sparql.mjolne.com/ims/case/v1p1/...`, som
-   leser filene. `CFItems/{id}` og `CFItemAssociations/{id}` slår opp i `indeks.json`.
-2. **Nattlig kjøring.** Skriptet kjøres etter innlastingen, og filene legges der ruten leser dem.
+| Kall | Svar |
+|---|---|
+| `GET /ims/case/v1p1/CFDocuments` | Alle læreplanene. `limit` og `offset` virker. |
+| `GET /ims/case/v1p1/CFDocuments/{id}` | Én læreplan, med `CFPackageURI` |
+| `GET /ims/case/v1p1/CFPackages/{id}` | Hele læreplanen |
+| `GET /ims/case/v1p1/CFItems/{id}` | Ett kompetansemålsett, kompetansemål eller kjerneelement, med `CFDocumentURI` |
+| `GET /ims/case/v1p1/CFItemAssociations/{id}` | Elementet og koblingene til og fra det i læreplanen |
+| `GET /ims/case/v1p1/CFAssociations/{id}` | Én kobling |
+| `GET /ims/case/v1p1/CFItemTypes/{id}` | Én elementtype |
 
-Åpne spørsmål:
+`{id}` er UUID-en, altså UUID v5 av PSI-en. Ukjente id-er gir 404 med `unknownobject` i CASE-formatet
+(`imsx_StatusInfo`), og noe som ikke er en UUID, gir 400. `CFSubjects`, `CFConcepts`, `CFLicenses`, `CFRubrics`
+og `CFAssociationGroupings` er ikke støttet. Filtrene `sort`, `orderBy`, `filter` og `fields` er heller ikke
+støttet.
+
+Eksempel: hele læreplanen i samfunnsfag (SAF01-05) som én pakke:
+
+```
+python -c "import uuid; print(uuid.uuid5(uuid.NAMESPACE_URL, 'http://psi.udir.no/kl06/SAF01-05'))"
+curl https://sparql.mjolne.com/ims/case/v1p1/CFPackages/<uuid-en over>
+```
+
+`laereplaner.json` i grenen `case-pakker` har UUID-ene for alle læreplankodene.
+
+**Fart.** Ruten henter filene fra grenen, holder dem i minnet i en time og lar Vercels CDN mellomlagre svarene i
+en time (og bruke et eldre svar i inntil et døgn mens det henter nytt). Et svar som ikke er mellomlagret, tar
+omtrent 0,2–0,5 sekunder. `CFItemAssociations` tar bare med koblinger fra den samme læreplanen: en `precedes`-kobling
+fra et kompetansemål i en annen læreplan står i pakken til den andre læreplanen.
+
+## Åpne spørsmål
 
 - **Tidssone.** Grep oppgir `sist-endret` uten tidssone. Skriptet tolker tidene som UTC. Det er ikke bekreftet.
 - **educationLevel.** CASE har ingen fast kodeliste. Amerikanske verktøy bruker ofte CEDS-kodene («09», «10»),
