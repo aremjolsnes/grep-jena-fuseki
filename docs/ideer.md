@@ -311,4 +311,5 @@ edtech-verktøy som støtter CASE, kan lese norske læreplaner direkte.
 `urn:graph:ontologi`. Flyttet hit fra grep-mcp-mockup. Dokumentert i [koblinger/case.md](koblinger/case.md).
 
 ✅ 2026-12-11, publisering: den nattlige jobben legger pakkene i grenen `case-pakker`, og sparql-workbench serverer
-dem på `https://sparql.mjolne.com/ims/case/v1p1/`. Åpne spørsmål står i dokumentasjonen.
+dem på `https://sparql.mjolne.com/ims/case/v1p1/`. Pakkene og svarene er validert mot 1EdTechs JSON-skjema for
+CASE 1.1. Avgjørelsene står i dokumentasjonen.

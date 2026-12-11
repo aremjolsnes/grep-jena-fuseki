@@ -238,6 +238,12 @@ of one particular implementation, and it is not needed for other systems to read
 procurements, especially in the US, still require a product to be certified. Do not use the sandbox's CASE API as
 the basis for a procurement or an agreement. It is an experiment, not a service from Udir.
 
+**Validated against the schemas.** 1EdTech publishes JSON schemas for CASE 1.1
+([purl.imsglobal.org/spec/case/v1p1/schema/json](https://purl.imsglobal.org/spec/case/v1p1/schema/json/)). All 518
+packages and the responses from every endpoint were validated against them on 11 December 2026, without errors.
+The schemas do not allow attributes beyond the standard, so the validation also catches attributes we have added
+ourselves.
+
 ## Maintenance
 
 The packages are made from the graph every time, so they follow the Grep data and the ESCO links without manual

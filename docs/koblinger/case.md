@@ -236,6 +236,11 @@ bestemt løsning, og den trengs ikke for at andre systemer skal kunne lese pakke
 særlig i USA, krever likevel at et produkt er sertifisert. Bruk derfor ikke Sandkassens CASE-API som grunnlag for
 et innkjøp eller en avtale. Det er et eksperiment, ikke en tjeneste fra Udir.
 
+**Validert mot skjemaene.** 1EdTech publiserer JSON-skjemaer for CASE 1.1
+([purl.imsglobal.org/spec/case/v1p1/schema/json](https://purl.imsglobal.org/spec/case/v1p1/schema/json/)). Alle 518
+pakkene og svarene fra hvert endepunkt ble validert mot dem 11.12.2026, uten feil. Skjemaene tillater ikke felt
+utover standarden, så valideringen fanger også opp felt vi har lagt til selv.
+
 ## Vedlikehold
 
 Pakkene lages fra grafen hver gang, så de følger Grep-dataene og ESCO-koblingene uten at noe må oppdateres for
