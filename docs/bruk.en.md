@@ -29,7 +29,7 @@ The documentation is kept in the repositories it belongs to, and the pages link 
 |---|---|
 | **User guide** (this page) | How to query the sandbox: the data, the ontology, the normalised data, the links and examples |
 | [The ontology](ontologi/oversikt.en.md) | **In depth:** what the ontology is, [classes and properties](ontologi/klasser-og-egenskaper.en.md), [how to use it in queries](ontologi/sporringer.en.md), [the inference rules](ontologi/utledning.en.md) and [the concept schemes](ontologi/begrepssystemer.en.md) |
-| [Linked knowledge graphs](koblinger/oversikt.en.md) | **In depth:** [STYRK-08 and ISCO-08](koblinger/styrk.en.md), [ESCO](koblinger/esco.en.md), [competence aims and ESCO skills](koblinger/km-esco.en.md) and [NUS and ISCED](koblinger/nus.en.md) |
+| [Linked knowledge graphs](koblinger/oversikt.en.md) | **In depth:** [STYRK-08 and ISCO-08](koblinger/styrk.en.md), [ESCO](koblinger/esco.en.md), [competence aims and ESCO skills](koblinger/km-esco.en.md), [NUS and ISCED](koblinger/nus.en.md) and [Grep in CASE format](koblinger/case.en.md) |
 | [Operations and setup](../README.en.md) | How the sandbox is set up: Fuseki on Fly.io, nightly loading, graphs, troubleshooting |
 | [laereplan-prompt](https://github.com/aremjolsnes/laereplan-prompt) | **Application:** from subject code to AI prompt. Fetches the curriculum excerpt from the sandbox and combines it with assessment data. With a [demo script](https://github.com/aremjolsnes/laereplan-prompt/blob/main/docs/demomanus.md), an [exercise](https://github.com/aremjolsnes/laereplan-prompt/blob/main/docs/oeving.md) and a [cost estimate](https://github.com/aremjolsnes/laereplan-prompt/blob/main/docs/kostnad.md) |
 
@@ -78,6 +78,7 @@ PREFIX nus: <http://psi.udir.no/ontologi/nus/>      # utdanninger i NUS (SSB), s
 PREFIX iscedf: <http://data.europa.eu/esco/isced-f/>  # fagfelt i ISCED-F 2013 (ESCO)
 PREFIX isced2011: <http://psi.udir.no/ontologi/isced2011/>  # nivå i ISCED 2011
 PREFIX esco: <http://data.europa.eu/esco/model#>   # ESCO-modellen (yrker og ferdigheter)
+PREFIX case: <https://purl.imsglobal.org/spec/case/v1p0/vocab#>   # CASE (1EdTech), see "Links"
 PREFIX sssom: <https://w3id.org/sssom/>             # koblinger mellom vokabularer (SSSOM (uttales "sessom"))
 PREFIX semapv: <https://w3id.org/semapv/vocab/>     # begrunnelser for koblinger (SSSOM)
 PREFIX dcterms: <http://purl.org/dc/terms/>
@@ -506,7 +507,8 @@ SELECT ?s ?endret WHERE {
 
 > This section is a short introduction. The links are documented in depth on separate pages:
 > [overview](koblinger/oversikt.en.md), [STYRK-08 and ISCO-08](koblinger/styrk.en.md), [ESCO](koblinger/esco.en.md),
-> [competence aims and ESCO skills](koblinger/km-esco.en.md) and [NUS and ISCED](koblinger/nus.en.md).
+> [competence aims and ESCO skills](koblinger/km-esco.en.md), [NUS and ISCED](koblinger/nus.en.md) and
+> [Grep in CASE format](koblinger/case.en.md).
 
 **Occupations (STYRK-08 and ESCO).** The Vg3 programme areas that have a professional title (`u:yrkestittel`) are
 linked to their occupational group in Statistics Norway's (SSB) occupational classification STYRK-08 with

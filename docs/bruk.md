@@ -26,7 +26,7 @@ Dokumentasjonen ligger i repoene den hører til, og sidene lenker til hverandre:
 |---|---|
 | **Brukerveiledning** (denne siden) | Hvordan du spør mot sandkassen: dataene, ontologien, de normaliserte dataene, koblingene og eksempler |
 | [Ontologien](ontologi/oversikt.md) | **I dybden:** hva ontologien er, [klasser og egenskaper](ontologi/klasser-og-egenskaper.md), [hvordan den brukes i spørringer](ontologi/sporringer.md), [utledningsreglene](ontologi/utledning.md) og [begrepssystemene](ontologi/begrepssystemer.md) |
-| [Koblede kunnskapsgrafer](koblinger/oversikt.md) | **I dybden:** [STYRK-08 og ISCO-08](koblinger/styrk.md), [ESCO](koblinger/esco.md), [kompetansemål og ESCO-ferdigheter](koblinger/km-esco.md) og [NUS og ISCED](koblinger/nus.md) |
+| [Koblede kunnskapsgrafer](koblinger/oversikt.md) | **I dybden:** [STYRK-08 og ISCO-08](koblinger/styrk.md), [ESCO](koblinger/esco.md), [kompetansemål og ESCO-ferdigheter](koblinger/km-esco.md), [NUS og ISCED](koblinger/nus.md) og [Grep i CASE-format](koblinger/case.md) |
 | [Drift og oppsett](../README.md) | Hvordan sandkassen er satt opp: Fuseki på Fly.io, nattlig innlasting, grafer, feilsøking |
 | [laereplan-prompt](https://github.com/aremjolsnes/laereplan-prompt) | **Anvendelse:** fra fagkode til AI-prompt. Henter læreplanutsnittet fra sandkassen og setter det sammen med vurderingsdata. Med [demomanus](https://github.com/aremjolsnes/laereplan-prompt/blob/main/docs/demomanus.md), [øving](https://github.com/aremjolsnes/laereplan-prompt/blob/main/docs/oeving.md) og [kostnadsoverslag](https://github.com/aremjolsnes/laereplan-prompt/blob/main/docs/kostnad.md) |
 
@@ -75,6 +75,7 @@ PREFIX nus: <http://psi.udir.no/ontologi/nus/>      # utdanninger i NUS (SSB), s
 PREFIX iscedf: <http://data.europa.eu/esco/isced-f/>  # fagfelt i ISCED-F 2013 (ESCO)
 PREFIX isced2011: <http://psi.udir.no/ontologi/isced2011/>  # nivå i ISCED 2011
 PREFIX esco: <http://data.europa.eu/esco/model#>   # ESCO-modellen (yrker og ferdigheter)
+PREFIX case: <https://purl.imsglobal.org/spec/case/v1p0/vocab#>   # CASE (1EdTech), se «Koblinger»
 PREFIX sssom: <https://w3id.org/sssom/>             # koblinger mellom vokabularer (SSSOM (uttales "sessom"))
 PREFIX semapv: <https://w3id.org/semapv/vocab/>     # begrunnelser for koblinger (SSSOM)
 PREFIX dcterms: <http://purl.org/dc/terms/>
@@ -496,7 +497,8 @@ SELECT ?s ?endret WHERE {
 
 > Dette avsnittet er en kort innføring. Koblingene er dokumentert i dybden på egne sider:
 > [oversikt](koblinger/oversikt.md), [STYRK-08 og ISCO-08](koblinger/styrk.md), [ESCO](koblinger/esco.md),
-> [kompetansemål og ESCO-ferdigheter](koblinger/km-esco.md) og [NUS og ISCED](koblinger/nus.md).
+> [kompetansemål og ESCO-ferdigheter](koblinger/km-esco.md), [NUS og ISCED](koblinger/nus.md) og
+> [Grep i CASE-format](koblinger/case.md).
 
 **Yrker (STYRK-08 og ESCO).** Programområdene på Vg3 som har en yrkestittel (`u:yrkestittel`), er koblet til
 yrkesgruppen sin i SSBs yrkesklassifisering STYRK-08 med `udir:yrkesklassifisering`. STYRK-08 bygger på

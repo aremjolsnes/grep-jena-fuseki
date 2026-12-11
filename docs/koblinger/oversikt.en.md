@@ -12,6 +12,7 @@ query can go from a competence aim to an occupation, or from a programme area to
 | [ESCO: occupations and skills](esco.en.md) | The EU classification of occupations and skills |
 | [Competence aims and ESCO skills](km-esco.en.md) | The links from competence aims, with SSSOM |
 | [Education: NUS and ISCED](nus.en.md) | The programme areas linked to SSB's classification of education |
+| [Grep in CASE format](case.en.md) | The curricula as CASE packages for learning platforms, with the links to ESCO |
 
 The code lists inside Grep (subject types, languages etc.) and the link to the EU language table are described under
 [Concept schemes (SKOS)](../ontologi/begrepssystemer.en.md).

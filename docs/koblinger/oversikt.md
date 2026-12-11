@@ -12,6 +12,7 @@ spørring kan gå fra et kompetansemål til et yrke, eller fra et programområde
 | [ESCO: yrker og ferdigheter](esco.md) | EUs klassifikasjon av yrker og ferdigheter |
 | [Kompetansemål og ESCO-ferdigheter](km-esco.md) | Koblingene fra kompetansemål, med SSSOM |
 | [Utdanninger: NUS og ISCED](nus.md) | Programområdene koblet til SSBs utdanningsgruppering |
+| [Grep i CASE-format](case.md) | Læreplanene som CASE-pakker for læringsplattformer, med koblingene til ESCO |
 
 Kodelistene inne i Grep (fagtyper, språk m.fl.) og koblingen til EUs språktabell står under
 [Begrepssystemer (SKOS)](../ontologi/begrepssystemer.md).

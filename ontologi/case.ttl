@@ -1,0 +1,138 @@
+@prefix udir: <http://psi.udir.no/ontologi/> .
+@prefix u:    <http://psi.udir.no/ontologi/kl06/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix case: <https://purl.imsglobal.org/spec/case/v1p0/vocab#> .
+
+# Grep i CASE-format: hvordan Grep-dataene gjøres om til CASE 1.1 (1EdTech, Competencies and Academic Standards
+# Exchange). Selve omgjøringen gjøres av scripts/lag-case.py. Denne filen beskriver den, slik at kartleggingen kan
+# leses og spørres i grafen. Se docs/koblinger/case.md.
+#
+# Lastes inn i urn:graph:ontologi av scripts/nattlig-innlasting.sh.
+#
+# Koblingene her er merknader (owl:AnnotationProperty), ikke ekvivalenser. En læreplan *er* ikke et CFDocument;
+# den *gjøres om til* et. Merknadene gir derfor ingen slutninger i regel R1 eller andre steder.
+#
+# case: peker på CASE 1.0-vokabularet. Vi har ikke funnet et publisert RDF-vokabular for CASE 1.1. Navnene på
+# feltene er stort sett de samme.
+#
+# Flyttet hit fra grep-mcp-mockup (ontologi/grep_case_mapping.ttl, v0.2) 2026-12-11.
+
+udir:case a owl:Ontology ;
+    rdfs:label "Grep i CASE-format"@nb, "Grep in CASE format"@en ;
+    rdfs:comment "Hvordan Grep-dataene gjøres om til CASE 1.1. Forslag fra Grep-sandkassen."@nb ;
+    dcterms:modified "2026-12-11" ;
+    rdfs:seeAlso <https://github.com/aremjolsnes/grep-jena-fuseki/blob/main/docs/koblinger/case.md> ,
+        <https://www.imsglobal.org/activity/case> .
+
+# ---------------------------------------------------------------------------------------------------
+# Merknadsegenskapene
+
+udir:caseKlasse a owl:AnnotationProperty ;
+    rdfs:label "CASE-klasse"@nb, "CASE class"@en ;
+    rdfs:comment "Forekomster av Grep-klassen gjøres om til denne CASE-klassen. Ikke en ekvivalens."@nb ;
+    rdfs:comment "Instances of the Grep class are turned into this CASE class. Not an equivalence."@en .
+
+udir:caseElementtype a owl:AnnotationProperty ;
+    rdfs:label "CASE-elementtype"@nb, "CASE item type"@en ;
+    rdfs:comment "Verdien i CFItemType. CFItemTypeURI er Grep-klassens adresse."@nb ;
+    rdfs:comment "The CFItemType value. CFItemTypeURI is the IRI of the Grep class."@en .
+
+udir:caseFelt a owl:AnnotationProperty ;
+    rdfs:label "CASE-felt"@nb, "CASE attribute"@en ;
+    rdfs:comment "Grep-egenskapen fyller dette feltet i CASE."@nb ;
+    rdfs:comment "The Grep property fills this CASE attribute."@en .
+
+udir:caseKobling a owl:AnnotationProperty ;
+    rdfs:label "CASE-kobling"@nb, "CASE association"@en ;
+    rdfs:comment "Grep-egenskapen blir en CFAssociation av denne typen (associationType)."@nb ;
+    rdfs:comment "The Grep property becomes a CFAssociation of this type (associationType)."@en .
+
+# ---------------------------------------------------------------------------------------------------
+# Identifikasjon
+
+u:uri udir:caseFelt case:uri, case:identifier ;
+    rdfs:comment "PSI-en er identiteten. uri = PSI-en. identifier = UUID v5 av PSI-en (URL-navnerommet), fordi CASE krever en UUID. Greps u:id brukes ikke."@nb .
+
+# ---------------------------------------------------------------------------------------------------
+# Klassene (bare LK20)
+
+u:laereplan_lk20 udir:caseKlasse case:CFDocument ;
+    rdfs:comment "Én læreplan gir én CFPackage med ett CFDocument. Alle statuser er med."@nb .
+
+u:kompetansemaalsett_lk20 udir:caseKlasse case:CFItem ;
+    udir:caseElementtype "Competence aim set" ;
+    rdfs:comment "hierarchyCode 1, isChildOf læreplanen."@nb .
+
+u:kjerneelement_lk20 udir:caseKlasse case:CFItem ;
+    udir:caseElementtype "Core element" ;
+    rdfs:comment "hierarchyCode 1, isChildOf læreplanen. Beskrivelsen står i notes, uten HTML."@nb .
+
+u:kompetansemaal_lk20 udir:caseKlasse case:CFItem ;
+    udir:caseElementtype "Competence aim" ;
+    rdfs:comment "hierarchyCode 2, isChildOf kompetansemålsettet."@nb .
+
+# ---------------------------------------------------------------------------------------------------
+# Feltene
+
+u:kode udir:caseFelt case:humanCodingScheme ;
+    rdfs:comment "For CFItem. CFDocument har ikke feltet; læreplankoden står i notes."@nb .
+
+u:tittel udir:caseFelt case:fullStatement, case:title ;
+    rdfs:comment "Tittelen i fastsatt språk (språkkoden default): fullStatement for CFItem, title for CFDocument."@nb .
+
+u:beskrivelse udir:caseFelt case:notes ;
+    rdfs:comment "Beskrivelsen av kjerneelementet, uten HTML."@nb .
+
+u:sist-endret udir:caseFelt case:lastChangeDateTime ;
+    rdfs:comment "Grep oppgir ikke tidssone. Tolkes som UTC (ikke bekreftet)."@nb .
+
+u:rekkefoelge udir:caseFelt case:sequenceNumber ;
+    rdfs:comment "På isChildOf-koblingen."@nb .
+
+u:etter-aarstrinn udir:caseFelt case:educationLevel ;
+    rdfs:comment "Kortformen til årstrinnet, for eksempel «10. trinn» eller «vg1». CASE har ingen fast kodeliste."@nb .
+
+u:fastsatt-spraak udir:caseFelt case:language ;
+    rdfs:comment "Språkkoden (nob, nno, sme …), på CFDocument og alle CFItems."@nb .
+
+u:status udir:caseFelt case:adoptionStatus ;
+    rdfs:comment "status_publisert gir Adopted, status_utgaatt gir Deprecated."@nb .
+
+u:gyldig-fra udir:caseFelt case:statusStartDate .
+u:gyldig-til udir:caseFelt case:statusEndDate .
+
+# ---------------------------------------------------------------------------------------------------
+# Koblingene
+
+u:tilhoerer-kompetansemaalsett udir:caseKobling "isChildOf" ;
+    rdfs:comment "Fra kompetansemålet til kompetansemålsettet."@nb .
+
+u:tilhoerer-laereplan udir:caseKobling "isChildOf" ;
+    rdfs:comment "Fra kompetansemålsettet og kjerneelementet til læreplanen."@nb .
+
+u:tilknyttede-kjerneelementer udir:caseKobling "isRelatedTo" ;
+    rdfs:comment "Fra kompetansemålet til kjerneelementet."@nb .
+
+u:bygger-paa udir:caseKobling "precedes" ;
+    rdfs:comment "Motsatt retning: målet det bygges på, kommer før (origin), målet som bygger på det, etter (destination)."@nb .
+
+u:erstattes-av udir:caseKobling "replacedBy" ;
+    rdfs:comment "Fra læreplanen til læreplanen som erstatter den."@nb .
+
+skos:exactMatch udir:caseKobling "exactMatchOf" ;
+    rdfs:comment "Kompetansemål → ESCO-ferdighet i urn:graph:koblinger. Mål-noden har targetType ext:ESCO."@nb .
+
+skos:closeMatch udir:caseKobling "isRelatedTo" ;
+    rdfs:comment "Kompetansemål → ESCO-ferdighet. SKOS-relasjonen står i notes."@nb .
+
+skos:broadMatch udir:caseKobling "isRelatedTo" ;
+    rdfs:comment "Kompetansemål → ESCO-ferdighet. SKOS-relasjonen står i notes."@nb .
+
+skos:narrowMatch udir:caseKobling "isRelatedTo" ;
+    rdfs:comment "Kompetansemål → ESCO-ferdighet. SKOS-relasjonen står i notes."@nb .
+
+skos:relatedMatch udir:caseKobling "isRelatedTo" ;
+    rdfs:comment "Kompetansemål → ESCO-ferdighet. SKOS-relasjonen står i notes."@nb .
