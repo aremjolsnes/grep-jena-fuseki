@@ -18,6 +18,7 @@ Status: 🔜 påbegynt · 💡 idé · ✅ gjort
 | 9 | [Demo for AI: fra fagkode til prompt](#9-demo-for-ai-fra-fagkode-til-prompt) | ✅ |
 | 10 | [Grunnlag for en veiledning om koblinger](#10-grunnlag-for-en-veiledning-om-koblinger) | 💡 |
 | 11 | [Udirs nettsider mot Grep](#11-udirs-nettsider-mot-grep) | 🔜 verneverdige tradisjonshåndverksfag ✅ |
+| 12 | [CASE-API](#12-case-api) | 💡 skisse |
 
 Prioritert 2026-11-10: NUS (under 4, ✅ samme dag), så 9, så 10, så SHACL (5). Småting: R6 (8) og de 9 programområdene uten STYRK-kobling.
 
@@ -299,3 +300,9 @@ altså Grep som henger etter: de fagansvarlige hadde ikke varslet om endringene.
 fjernet fra Modellbygger og Optroniker, lagt til på de fire andre), så avviket forsvinner etter neste innlasting.
 Foreslått at udir.no henter lista fra Grep, slik at den bare vedlikeholdes ett sted. Andre lister på udir.no som kan sjekkes på samme måte: 💡 tilbudsstrukturen
 (programområder per utdanningsprogram) og fag med særskilte tilskuddssatser.
+
+## 12. CASE-API
+
+Sandkassen kan svare på CASE-API-et fra 1EdTech (`/ims/case/v1p1/...`), slik at læringsplattformer og
+edtech-verktøy som støtter CASE, kan lese norske læreplaner direkte. Skissen står i [case-api.md](case-api.md).
+Eksporten er prøvd ut i grep-mcp-mockup.
