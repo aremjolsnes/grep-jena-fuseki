@@ -62,7 +62,7 @@ found a published RDF vocabulary for 1.1. The attribute names are mostly the sam
 | `u:tittel` | `fullStatement` (`CFItem`) and `title` (`CFDocument`), in the language the curriculum was adopted in |
 | `u:sist-endret` | `lastChangeDateTime`. Grep gives no time zone, but the times are UTC, so the script adds `Z`. |
 | `u:rekkefoelge` | `sequenceNumber` on the `isChildOf` association |
-| `u:etter-aarstrinn` | `educationLevel`, with Grep's short form ("10. trinn", "vg1") |
+| `u:etter-aarstrinn` | `educationLevel`, with the CEDS code for the grade (see [Decisions](#decisions)) |
 | `u:fastsatt-spraak` | `language` (nob, nno, sme …) |
 | `u:status` | `adoptionStatus`: published gives "Adopted", expired gives "Deprecated" |
 | `u:gyldig-fra`, `u:gyldig-til` | `statusStartDate`, `statusEndDate` |
@@ -209,15 +209,34 @@ the responses for an hour (and serve an older response for up to a day while it 
 is not cached takes about 0.2–0.5 seconds. `CFItemAssociations` only includes associations from the same curriculum:
 a `precedes` association from a competence aim in another curriculum is in that other curriculum's package.
 
-## Open questions
+## Decisions
 
-- **educationLevel.** CASE has no fixed code list. American tools often use the CEDS codes ("09", "10"), but the
-  Norwegian 10th grade (10. trinn) is not the same as American "grade 10". The sandbox uses Grep's short form.
-- **Language.** The packages are in the language the curriculum was adopted in. An English package can be made
-  where the translation exists, with `isTranslationOf` (new in CASE 1.1) between the items.
+Decided on 11 December 2026:
+
+- **Time zone.** Grep gives `sist-endret` without a time zone, but the times are UTC.
+- **educationLevel.** CASE has no fixed code list, but CASE tools use the American CEDS codes. The grades are matched
+  by school year and age, not by content: Norwegian children start 1st grade (1. trinn) in the year they turn six,
+  roughly like American "grade 1".
+
+  | Grep | CEDS |
+  |---|---|
+  | 1st–10th grade (1.–10. trinn) | `01`–`10` |
+  | vg1, vg2 | `11`, `12` |
+  | vg3, supplementary year for general university admission (påbygging) | `13` |
+  | Apprenticeship (opplæring i bedrift), preparatory adult education (FOV) | no code |
+
+  Grep's own name for the grade is in the title of the competence aim set, for example "Kompetansemål og vurdering
+  10. trinn".
+- **Language.** The packages are in the language the curriculum was adopted in. An English package with
+  `isTranslationOf` (new in CASE 1.1) may come later.
 - **LK06.** Only LK20 is included.
-- **Certification.** 1EdTech has a test suite for CASE providers. Whether it requires membership has not been
-  checked.
+
+## Not certified
+
+The API and the packages follow CASE 1.1, but are **not certified by 1EdTech**. Certification is a voluntary test
+of one particular implementation, and it is not needed for other systems to read the packages. Some public
+procurements, especially in the US, still require a product to be certified. Do not use the sandbox's CASE API as
+the basis for a procurement or an agreement. It is an experiment, not a service from Udir.
 
 ## Maintenance
 

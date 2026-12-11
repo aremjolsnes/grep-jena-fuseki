@@ -61,7 +61,7 @@ funnet et publisert RDF-vokabular for 1.1. Navnene på feltene er stort sett de 
 | `u:tittel` | `fullStatement` (`CFItem`) og `title` (`CFDocument`), i fastsatt språk |
 | `u:sist-endret` | `lastChangeDateTime`. Grep oppgir ikke tidssone, men tidene er UTC, så skriptet legger til `Z`. |
 | `u:rekkefoelge` | `sequenceNumber` på `isChildOf`-koblingen |
-| `u:etter-aarstrinn` | `educationLevel`, med Greps kortform («10. trinn», «vg1») |
+| `u:etter-aarstrinn` | `educationLevel`, med CEDS-koden for trinnet (se [Avgjørelser](#avgjørelser)) |
 | `u:fastsatt-spraak` | `language` (nob, nno, sme …) |
 | `u:status` | `adoptionStatus`: publisert gir «Adopted», utgått gir «Deprecated» |
 | `u:gyldig-fra`, `u:gyldig-til` | `statusStartDate`, `statusEndDate` |
@@ -208,15 +208,33 @@ en time (og bruke et eldre svar i inntil et døgn mens det henter nytt). Et svar
 omtrent 0,2–0,5 sekunder. `CFItemAssociations` tar bare med koblinger fra den samme læreplanen: en `precedes`-kobling
 fra et kompetansemål i en annen læreplan står i pakken til den andre læreplanen.
 
-## Åpne spørsmål
+## Avgjørelser
 
-- **educationLevel.** CASE har ingen fast kodeliste. Amerikanske verktøy bruker ofte CEDS-kodene («09», «10»),
-  men 10. trinn er ikke det samme som amerikansk «grade 10». Sandkassen bruker Greps kortform.
-- **Språk.** Pakkene er i fastsatt språk. En engelsk pakke kan lages der oversettelsen finnes, med
-  `isTranslationOf` (nytt i CASE 1.1) mellom elementene.
+Avgjort 11.12.2026:
+
+- **Tidssone.** Grep oppgir `sist-endret` uten tidssone, men tidene er UTC.
+- **educationLevel.** CASE har ingen fast kodeliste, men CASE-verktøyene bruker de amerikanske CEDS-kodene. Trinnene
+  er koblet etter skoleår og alder, ikke etter innhold: 1. trinn begynner det året eleven fyller seks, omtrent som
+  amerikansk «grade 1».
+
+  | Grep | CEDS |
+  |---|---|
+  | 1.–10. trinn | `01`–`10` |
+  | vg1, vg2 | `11`, `12` |
+  | vg3, påbygging til generell studiekompetanse | `13` |
+  | Opplæring i bedrift, forberedende opplæring for voksne (FOV) | ingen kode |
+
+  Greps eget navn på trinnet står i tittelen på kompetansemålsettet, for eksempel «Kompetansemål og vurdering 10.
+  trinn».
+- **Språk.** Pakkene er i fastsatt språk. En engelsk pakke med `isTranslationOf` (nytt i CASE 1.1) kan komme senere.
 - **LK06.** Bare LK20 er med.
-- **Sertifisering.** 1EdTech har en testsuite for CASE-leverandører. Det er ikke undersøkt om den krever
-  medlemskap.
+
+## Ikke sertifisert
+
+API-et og pakkene følger CASE 1.1, men er **ikke sertifisert av 1EdTech**. Sertifisering er en frivillig test av én
+bestemt løsning, og den trengs ikke for at andre systemer skal kunne lese pakkene. Noen offentlige innkjøp,
+særlig i USA, krever likevel at et produkt er sertifisert. Bruk derfor ikke Sandkassens CASE-API som grunnlag for
+et innkjøp eller en avtale. Det er et eksperiment, ikke en tjeneste fra Udir.
 
 ## Vedlikehold
 

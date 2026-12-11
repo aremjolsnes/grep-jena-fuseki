@@ -40,6 +40,12 @@ KARTLEGGING_ENDRET = '2026-12-11T00:00:00Z'
 
 STATUS = {'status_publisert': 'Adopted', 'status_utgaatt': 'Deprecated'}
 
+# educationLevel: CEDS-kodene for trinn, som CASE-verktøyene forstår. Koblet etter skoleår og alder (1. trinn
+# begynner det året eleven fyller seks, som amerikansk grade 1), ikke etter innhold. Avgjort 2026-12-11.
+# Opplæring i bedrift og forberedende opplæring for voksne (FOV) får ingen kode.
+CEDS = {'aarstrinn%d' % n: '%02d' % n for n in range(1, 11)}
+CEDS.update({'vg1': '11', 'vg2': '12', 'vg3': '13', 'paabygning_generell_studiekompetanse': '13'})
+
 ELEMENTTYPER = {
     'kompetansemaalsett': ('http://psi.udir.no/ontologi/kl06/kompetansemaalsett_lk20', 'Competence aim set',
                            'Kompetansemålsett: kompetansemålene i en læreplan etter et trinn eller nivå.', '1'),
@@ -126,12 +132,12 @@ SELECT ?lp ?lpKode ?ny ?nyKode WHERE {
 }''' % filter_lp)
     sett = spør('''
 SELECT ?lp ?kms ?kode (SAMPLE(?t) AS ?tittel) (MAX(STR(?se)) AS ?endret) (MIN(?r) AS ?rekkefoelge)
-       (GROUP_CONCAT(DISTINCT ?trinn; separator="|") AS ?trinnene) WHERE {
+       (GROUP_CONCAT(DISTINCT STR(?trinn); separator="|") AS ?trinnene) WHERE {
   ?kms a u:kompetansemaalsett_lk20 ; u:tilhoerer-laereplan ?lp ; u:kode ?kode .
   ?lp u:kode ?lpKode . %s
   OPTIONAL { ?kms u:tittel ?t FILTER(LANG(?t) = "default") }
   OPTIONAL { ?kms u:sist-endret ?se } OPTIONAL { ?kms u:rekkefoelge ?r }
-  OPTIONAL { ?kms u:etter-aarstrinn/u:kortform ?trinn FILTER(LANG(?trinn) = "default") }
+  OPTIONAL { ?kms u:etter-aarstrinn ?trinn }
 } GROUP BY ?lp ?kms ?kode''' % filter_lp)
     mål = spør('''
 SELECT ?lp ?kms ?km ?kode (SAMPLE(?t) AS ?tittel) (MAX(STR(?se)) AS ?endret) (MIN(?r) AS ?rekkefoelge) WHERE {
@@ -222,7 +228,8 @@ def bygg(data):
         items, koblinger, sett_trinn = [], [], {}
         settnavn, settype = typelenke('kompetansemaalsett')
         for s in sorted(per[psi]['sett'], key=lambda r: (tall(r.get('rekkefoelge')) or 0, r['kode'])):
-            trinn = sorted(filter(None, s.get('trinnene', '').split('|')))
+            trinn = sorted({CEDS[t.rsplit('/', 1)[-1]] for t in s.get('trinnene', '').split('|')
+                            if t.rsplit('/', 1)[-1] in CEDS})
             sett_trinn[s['kms']] = trinn
             se = case_tid(s.get('endret', '')) or endret
             item = {'identifier': case_uuid(s['kms']), 'uri': s['kms'], 'fullStatement': s.get('tittel') or s['kode'],

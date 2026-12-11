@@ -93,7 +93,7 @@ u:rekkefoelge udir:caseFelt case:sequenceNumber ;
     rdfs:comment "På isChildOf-koblingen."@nb .
 
 u:etter-aarstrinn udir:caseFelt case:educationLevel ;
-    rdfs:comment "Kortformen til årstrinnet, for eksempel «10. trinn» eller «vg1». CASE har ingen fast kodeliste."@nb .
+    rdfs:comment "CEDS-koden for trinnet, koblet etter skoleår og alder: 1.–10. trinn gir 01–10, vg1 11, vg2 12, vg3 og påbygging 13. Opplæring i bedrift og FOV får ingen kode."@nb .
 
 u:fastsatt-spraak udir:caseFelt case:language ;
     rdfs:comment "Språkkoden (nob, nno, sme …), på CFDocument og alle CFItems."@nb .
