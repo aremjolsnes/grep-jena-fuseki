@@ -53,8 +53,10 @@ udir:caseKobling a owl:AnnotationProperty ;
 # ---------------------------------------------------------------------------------------------------
 # Identifikasjon
 
-u:uri udir:caseFelt case:uri, case:identifier ;
-    rdfs:comment "PSI-en er identiteten. uri = PSI-en. identifier = UUID v5 av PSI-en (URL-navnerommet), fordi CASE krever en UUID. Greps u:id brukes ikke."@nb .
+u:uri udir:caseFelt case:identifier, case:officialSourceURL ;
+    udir:caseKobling "exactMatchOf" ;
+    rdfs:comment "PSI-en er identiteten. identifier = UUID v5 av PSI-en (URL-navnerommet), fordi CASE krever en UUID. uri er adressen i CASE-API-et. PSI-en står i officialSourceURL (CFDocument) og i en exactMatchOf-kobling med targetType ext:Grep (CFItem). Greps u:id brukes ikke."@nb ;
+    rdfs:comment "The PSI is the identity. identifier = UUID v5 of the PSI (URL namespace), because CASE requires a UUID. uri is the address in the CASE API. The PSI goes in officialSourceURL (CFDocument) and in an exactMatchOf association with targetType ext:Grep (CFItem). Grep's u:id is not used."@en .
 
 # ---------------------------------------------------------------------------------------------------
 # Klassene (bare LK20)

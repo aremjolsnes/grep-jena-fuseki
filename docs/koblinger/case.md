@@ -56,7 +56,7 @@ funnet et publisert RDF-vokabular for 1.1. Navnene på feltene er stort sett de 
 | Kompetansemålsett | `CFItem`, type «Competence aim set», `isChildOf` læreplanen |
 | Kjerneelement | `CFItem`, type «Core element», `isChildOf` læreplanen. Beskrivelsen står i `notes`, uten HTML. |
 | Kompetansemål | `CFItem`, type «Competence aim», `isChildOf` kompetansemålsettet |
-| `u:uri` | `uri`, og `identifier` lages av den (se under) |
+| `u:uri` | `identifier` lages av den. PSI-en står i `officialSourceURL` (`CFDocument`) og i en `exactMatchOf`-kobling (`CFItem`). Se under. |
 | `u:kode` | `humanCodingScheme`. `CFDocument` har ikke feltet, så læreplankoden står i `notes`. |
 | `u:tittel` | `fullStatement` (`CFItem`) og `title` (`CFDocument`), i fastsatt språk |
 | `u:sist-endret` | `lastChangeDateTime`. Grep oppgir ikke tidssone, men tidene er UTC, så skriptet legger til `Z`. |
@@ -67,9 +67,9 @@ funnet et publisert RDF-vokabular for 1.1. Navnene på feltene er stort sett de 
 | `u:gyldig-fra`, `u:gyldig-til` | `statusStartDate`, `statusEndDate` |
 | Lisens | `licenseURI` til NLOD 2.0 |
 
-**Identifikasjon.** PSI-en i `u:uri` er identiteten, for eksempel `http://psi.udir.no/kl06/KM1638`. Den brukes som
-`uri`. CASE krever en UUID i `identifier`, så den lages av PSI-en med UUID v5 i URL-navnerommet. Den samme PSI-en
-gir alltid den samme UUID-en, og hvem som helst kan regne den ut på nytt:
+**Identifikasjon.** PSI-en i `u:uri` er identiteten, for eksempel `http://psi.udir.no/kl06/KM1638`. CASE krever en
+UUID i `identifier`, så den lages av PSI-en med UUID v5 i URL-navnerommet. Den samme PSI-en gir alltid den samme
+UUID-en, og hvem som helst kan regne den ut på nytt:
 
 ```python
 import uuid
@@ -79,17 +79,24 @@ uuid.uuid5(uuid.NAMESPACE_URL, "http://psi.udir.no/kl06/KM1638")   # 94edf953-72
 Greps egen `u:id` brukes ikke. Den passer ikke CASE-mønsteret for LK06 (`uuid:…`), og PSI-en er det Grep selv
 bruker som adresse.
 
+**`uri`** er adressen der objektet kan hentes i API-et, for eksempel
+`https://sparql.mjolne.com/ims/case/v1p1/CFItems/94edf953-7269-59a1-a15e-0ed2f5cf343c`. CASE krever at `uri` gir
+CASE-JSON, og PSI-en gir Greps egne data. Læreplanens PSI står derfor i `officialSourceURL`, og hvert element har en
+`exactMatchOf`-kobling til sin PSI med `targetType` `ext:Grep`. Den noden har en egen UUID (v5 av `"grep "` pluss
+PSI-en), så den ikke blir lik elementets. Flytter API-et, endres `uri`, men `identifier` står fast.
+
 ## Koblingene i pakkene
 
 | Koblingstype | Fra Grep | Antall |
 |---|---|---|
 | `isChildOf` | Hierarkiet: kompetansemål → sett → læreplan, kjerneelement → læreplan | 18 368 |
+| `exactMatchOf` | Hvert element → sin PSI i Grep (`ext:Grep`) | 18 368 |
 | `isRelatedTo` | Kompetansemål → kjerneelement (`u:tilknyttede-kjerneelementer`) | 27 065 |
 | `isRelatedTo` | Kompetansemål → ESCO-ferdighet (`urn:graph:koblinger`) | 23 940 |
 | `precedes` | `u:bygger-paa`, med motsatt retning: målet det bygges på, kommer før | 13 937 |
 | `replacedBy` | Læreplan → læreplanen som erstatter den (`u:erstattes-av`) | 73 |
 
-Tallene er fra 11.12.2026: 518 læreplaner, 18 368 elementer og 83 383 koblinger.
+Tallene er fra 13.12.2026: 518 læreplaner, 18 368 elementer og 101 751 koblinger.
 
 **ESCO-koblingene** er de samme som i [kompetansemål og ESCO-ferdigheter](km-esco.md). SKOS-relasjonen står i
 `notes`, for eksempel `skos:narrowMatch`. `skos:exactMatch` ville blitt `exactMatchOf`, men ingen koblinger er så
@@ -101,11 +108,11 @@ En kobling til ESCO ser slik ut:
 {
   "identifier": "4ff8def1-9b23-59ea-88bf-7dbbd5240557",
   "associationType": "isRelatedTo",
-  "uri": "urn:uuid:4ff8def1-9b23-59ea-88bf-7dbbd5240557",
+  "uri": "https://sparql.mjolne.com/ims/case/v1p1/CFAssociations/4ff8def1-9b23-59ea-88bf-7dbbd5240557",
   "originNodeURI": {
     "title": "KM9902",
     "identifier": "8bb0e394-573b-572f-956f-9ea08fb69acc",
-    "uri": "http://psi.udir.no/kl06/KM9902"
+    "uri": "https://sparql.mjolne.com/ims/case/v1p1/CFItems/8bb0e394-573b-572f-956f-9ea08fb69acc"
   },
   "destinationNodeURI": {
     "title": "kvalitetsstandarder",
@@ -228,6 +235,8 @@ Avgjort 11.12.2026:
   trinn».
 - **Språk.** Pakkene er i fastsatt språk. En engelsk pakke med `isTranslationOf` (nytt i CASE 1.1) kan komme senere.
 - **LK06.** Bare LK20 er med.
+- **`uri`** (avgjort 13.12.2026) er adressen i API-et, ikke PSI-en. PSI-en står i `officialSourceURL` og i
+  `exactMatchOf`-koblingene. Se [Identifikasjon](#kartleggingen).
 
 ## Ikke sertifisert
 

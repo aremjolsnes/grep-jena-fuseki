@@ -313,3 +313,6 @@ edtech-verktøy som støtter CASE, kan lese norske læreplaner direkte.
 ✅ 2026-12-11, publisering: den nattlige jobben legger pakkene i grenen `case-pakker`, og sparql-workbench serverer
 dem på `https://sparql.mjolne.com/ims/case/v1p1/`. Pakkene og svarene er validert mot 1EdTechs JSON-skjema for
 CASE 1.1. Avgjørelsene står i dokumentasjonen.
+
+✅ 2026-12-13: `uri` er adressen i API-et. PSI-en står i `officialSourceURL` og i en `exactMatchOf`-kobling fra
+hvert element (18 368 nye koblinger).

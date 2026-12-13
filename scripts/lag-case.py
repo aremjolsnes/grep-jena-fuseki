@@ -10,8 +10,10 @@ Kartleggingen er beskrevet i ontologi/case.ttl og docs/koblinger/case.md. Kort:
 - hierarkiet → isChildOf; kompetansemål–kjerneelement → isRelatedTo; u:bygger-paa → precedes (motsatt retning);
   u:erstattes-av → replacedBy; kompetansemål → ESCO-ferdighet (urn:graph:koblinger) → isRelatedTo eller exactMatchOf.
 
-Identifikasjon: u:uri (PSI-en) er identiteten og brukes som `uri`. CASE krever en UUID i `identifier`, så den lages
-av PSI-en med UUID v5 (URL-navnerommet). Samme PSI gir alltid samme UUID.
+Identifikasjon: u:uri (PSI-en) er identiteten. CASE krever en UUID i `identifier`, så den lages av PSI-en med
+UUID v5 (URL-navnerommet). Samme PSI gir alltid samme UUID. `uri` er adressen der objektet hentes i CASE-API-et
+(CASE_API_URL), fordi CASE krever at `uri` gir CASE-JSON. PSI-en står i officialSourceURL på CFDocument og i en
+exactMatchOf-kobling fra hvert CFItem (targetType ext:Grep). Avgjort 2026-12-13.
 
 Skriptet leser bare fra Sandkassen (/ds/query). Det skriver i <mappe>:
     CFPackages/<uuid>.json   én pakke per læreplan
@@ -29,6 +31,8 @@ Alle pakker kontrolleres (påkrevde felt, UUID-mønster, unike id-er). Feil gir 
 import argparse, collections, json, os, re, sys, urllib.parse, urllib.request, uuid
 
 URL = os.environ.get('FUSEKI_URL', 'https://grep-fuseki-v3.fly.dev').rstrip('/') + '/' + os.environ.get('DATASET', 'ds') + '/query'
+
+API = os.environ.get('CASE_API_URL', 'https://sparql.mjolne.com/ims/case/v1p1').rstrip('/')
 
 CASE_VERSJON = '1.1'
 UTGIVER = 'Utdanningsdirektoratet'
@@ -85,11 +89,29 @@ def case_tid(verdi):
     return (verdi + 'T00:00:00' if len(verdi) == 10 else verdi) + 'Z'
 
 
-def lenke(uri, tittel, mål=None):
-    l = {'title': tittel, 'identifier': case_uuid(uri), 'uri': uri}
+# identifier → PSI (eller ekstern URI), slik at koblingenes id-er fortsatt lages av PSI-ene.
+PSI_AV = {}
+
+
+def api_uri(sti, psi):
+    return '%s/%s/%s' % (API, sti, case_uuid(psi))
+
+
+def lenke(psi, tittel, mål=None, sti='CFItems'):
+    """LinkURI. Grep-objekter peker til API-et (sti); eksterne (mål satt) beholder sin egen URI."""
+    ident = case_uuid(psi)
+    PSI_AV[ident] = psi
+    l = {'title': tittel, 'identifier': ident, 'uri': psi if mål else api_uri(sti, psi)}
     if mål:
         l['targetType'] = mål
     return l
+
+
+def grep_lenke(psi, tittel):
+    """Lenke til objektet i Grep (PSI-en), for exactMatchOf. Egen UUID, så den ikke blir lik elementets."""
+    ident = case_uuid('grep ' + psi)
+    PSI_AV[ident] = psi
+    return {'title': tittel, 'identifier': ident, 'uri': psi, 'targetType': 'ext:Grep'}
 
 
 def uten_html(tekst):
@@ -97,8 +119,8 @@ def uten_html(tekst):
 
 
 def kobling(type_, fra, til, endret, rekkefølge=None, merknad=None):
-    ident = case_uuid('%s %s %s' % (fra['uri'], type_, til['uri']))
-    a = {'identifier': ident, 'associationType': type_, 'uri': 'urn:uuid:' + ident,
+    ident = case_uuid('%s %s %s' % (PSI_AV[fra['identifier']], type_, PSI_AV[til['identifier']]))
+    a = {'identifier': ident, 'associationType': type_, 'uri': '%s/CFAssociations/%s' % (API, ident),
          'originNodeURI': fra, 'destinationNodeURI': til, 'lastChangeDateTime': endret}
     if rekkefølge is not None:
         a['sequenceNumber'] = rekkefølge
@@ -176,13 +198,13 @@ SELECT ?km ?rel ?f (SAMPLE(?l) AS ?navn) WHERE {
 
 def elementtype(nøkkel):
     uri, tittel, beskrivelse, nivå = ELEMENTTYPER[nøkkel]
-    return {'identifier': case_uuid(uri), 'uri': uri, 'title': tittel, 'description': beskrivelse,
+    return {'identifier': case_uuid(uri), 'uri': api_uri('CFItemTypes', uri), 'title': tittel, 'description': beskrivelse,
             'hierarchyCode': nivå, 'lastChangeDateTime': KARTLEGGING_ENDRET}
 
 
 def typelenke(nøkkel):
     uri, tittel, _, _ = ELEMENTTYPER[nøkkel]
-    return tittel, lenke(uri, tittel)
+    return tittel, lenke(uri, tittel, sti='CFItemTypes')
 
 
 def bygg(data):
@@ -211,8 +233,9 @@ def bygg(data):
     pakker = []
     for d in sorted(lp, key=lambda r: r['lpKode']):
         psi, endret = d['lp'], case_tid(d.get('endret', ''))
-        dok_lenke = lenke(psi, d.get('tittel') or d['lpKode'])
-        dok = {'identifier': case_uuid(psi), 'uri': psi, 'caseVersion': CASE_VERSJON,
+        dok_lenke = lenke(psi, d.get('tittel') or d['lpKode'], sti='CFDocuments')
+        dok = {'identifier': case_uuid(psi), 'uri': dok_lenke['uri'], 'officialSourceURL': psi,
+               'caseVersion': CASE_VERSJON,
                'creator': UTGIVER, 'publisher': UTGIVER, 'title': d.get('tittel') or d['lpKode'],
                'lastChangeDateTime': endret, 'licenseURI': lenke(*NLOD),
                'notes': 'Grep-kode: ' + d['lpKode']}
@@ -232,19 +255,21 @@ def bygg(data):
                             if t.rsplit('/', 1)[-1] in CEDS})
             sett_trinn[s['kms']] = trinn
             se = case_tid(s.get('endret', '')) or endret
-            item = {'identifier': case_uuid(s['kms']), 'uri': s['kms'], 'fullStatement': s.get('tittel') or s['kode'],
+            item = {'identifier': case_uuid(s['kms']), 'uri': api_uri('CFItems', s['kms']), 'fullStatement': s.get('tittel') or s['kode'],
                     'humanCodingScheme': s['kode'], 'CFItemType': settnavn, 'CFItemTypeURI': settype,
                     'educationLevel': trinn, 'lastChangeDateTime': se}
             if dok.get('language'):
                 item['language'] = dok['language']
             items.append(item)
+            koblinger.append(kobling('exactMatchOf', lenke(s['kms'], item['fullStatement']),
+                                     grep_lenke(s['kms'], s['kode']), se))
             koblinger.append(kobling('isChildOf', lenke(s['kms'], item['fullStatement']), dok_lenke, se,
                                      tall(s.get('rekkefoelge'))))
 
         kenavn, ketype = typelenke('kjerneelement')
         for k in sorted(per[psi]['kjerne'], key=lambda r: (tall(r.get('rekkefoelge')) or 0, r['kode'])):
             ke = case_tid(k.get('endret', '')) or endret
-            item = {'identifier': case_uuid(k['ke']), 'uri': k['ke'], 'fullStatement': k.get('tittel') or k['kode'],
+            item = {'identifier': case_uuid(k['ke']), 'uri': api_uri('CFItems', k['ke']), 'fullStatement': k.get('tittel') or k['kode'],
                     'humanCodingScheme': k['kode'], 'CFItemType': kenavn, 'CFItemTypeURI': ketype,
                     'lastChangeDateTime': ke}
             if k.get('beskrivelse'):
@@ -252,6 +277,8 @@ def bygg(data):
             if dok.get('language'):
                 item['language'] = dok['language']
             items.append(item)
+            koblinger.append(kobling('exactMatchOf', lenke(k['ke'], item['fullStatement']),
+                                     grep_lenke(k['ke'], k['kode']), ke))
             koblinger.append(kobling('isChildOf', lenke(k['ke'], item['fullStatement']), dok_lenke, ke,
                                      tall(k.get('rekkefoelge'))))
 
@@ -262,12 +289,13 @@ def bygg(data):
             km_lenke = lenke(m['km'], m['kode'])
             if m['km'] not in sett_km:
                 sett_km.add(m['km'])
-                item = {'identifier': case_uuid(m['km']), 'uri': m['km'], 'fullStatement': m.get('tittel') or m['kode'],
+                item = {'identifier': case_uuid(m['km']), 'uri': api_uri('CFItems', m['km']), 'fullStatement': m.get('tittel') or m['kode'],
                         'humanCodingScheme': m['kode'], 'CFItemType': kmnavn, 'CFItemTypeURI': kmtype,
                         'educationLevel': sett_trinn.get(m['kms'], []), 'lastChangeDateTime': me}
                 if dok.get('language'):
                     item['language'] = dok['language']
                 items.append(item)
+                koblinger.append(kobling('exactMatchOf', km_lenke, grep_lenke(m['km'], m['kode']), me))
                 for ke in sorted(ke_av[m['km']]):
                     koblinger.append(kobling('isRelatedTo', km_lenke, lenke(ke, ke_tittel.get(ke, ke)), me))
                 for forut, kode in sorted(forut_av[m['km']]):
@@ -283,7 +311,7 @@ def bygg(data):
                                      tall(m.get('rekkefoelge'))))
 
         for r in sorted(ny_av[psi], key=lambda r: r['nyKode']):
-            koblinger.append(kobling('replacedBy', dok_lenke, lenke(r['ny'], r['nyKode']), endret))
+            koblinger.append(kobling('replacedBy', dok_lenke, lenke(r['ny'], r['nyKode'], sti='CFDocuments'), endret))
         if har_esco:
             dok['notes'] += '. ' + ESCO_SETNING
 

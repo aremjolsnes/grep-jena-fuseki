@@ -57,7 +57,7 @@ found a published RDF vocabulary for 1.1. The attribute names are mostly the sam
 | Competence aim set | `CFItem`, type "Competence aim set", `isChildOf` the curriculum |
 | Core element | `CFItem`, type "Core element", `isChildOf` the curriculum. The description goes in `notes`, without HTML. |
 | Competence aim | `CFItem`, type "Competence aim", `isChildOf` the competence aim set |
-| `u:uri` | `uri`, and `identifier` is derived from it (see below) |
+| `u:uri` | `identifier` is derived from it. The PSI goes in `officialSourceURL` (`CFDocument`) and in an `exactMatchOf` association (`CFItem`). See below. |
 | `u:kode` | `humanCodingScheme`. `CFDocument` has no such attribute, so the curriculum code goes in `notes`. |
 | `u:tittel` | `fullStatement` (`CFItem`) and `title` (`CFDocument`), in the language the curriculum was adopted in |
 | `u:sist-endret` | `lastChangeDateTime`. Grep gives no time zone, but the times are UTC, so the script adds `Z`. |
@@ -68,9 +68,9 @@ found a published RDF vocabulary for 1.1. The attribute names are mostly the sam
 | `u:gyldig-fra`, `u:gyldig-til` | `statusStartDate`, `statusEndDate` |
 | Licence | `licenseURI` to NLOD 2.0 |
 
-**Identification.** The PSI in `u:uri` is the identity, for example `http://psi.udir.no/kl06/KM1638`. It is used as
-`uri`. CASE requires a UUID in `identifier`, so it is derived from the PSI with UUID v5 in the URL namespace. The
-same PSI always gives the same UUID, and anyone can compute it again:
+**Identification.** The PSI in `u:uri` is the identity, for example `http://psi.udir.no/kl06/KM1638`. CASE requires
+a UUID in `identifier`, so it is derived from the PSI with UUID v5 in the URL namespace. The same PSI always gives the
+same UUID, and anyone can compute it again:
 
 ```python
 import uuid
@@ -80,17 +80,24 @@ uuid.uuid5(uuid.NAMESPACE_URL, "http://psi.udir.no/kl06/KM1638")   # 94edf953-72
 Grep's own `u:id` is not used. It does not fit the CASE pattern for LK06 (`uuid:…`), and the PSI is what Grep
 itself uses as the address.
 
+**`uri`** is the address where the object can be fetched in the API, for example
+`https://sparql.mjolne.com/ims/case/v1p1/CFItems/94edf953-7269-59a1-a15e-0ed2f5cf343c`. CASE requires `uri` to return
+CASE JSON, and the PSI returns Grep's own data. So the curriculum's PSI goes in `officialSourceURL`, and every item
+has an `exactMatchOf` association to its PSI with `targetType` `ext:Grep`. That node has its own UUID (v5 of `"grep "`
+plus the PSI), so that it differs from the item's. If the API moves, `uri` changes, but `identifier` stays the same.
+
 ## The associations in the packages
 
 | Association type | From Grep | Count |
 |---|---|---|
 | `isChildOf` | The hierarchy: competence aim → set → curriculum, core element → curriculum | 18,368 |
+| `exactMatchOf` | Each item → its PSI in Grep (`ext:Grep`) | 18,368 |
 | `isRelatedTo` | Competence aim → core element (`u:tilknyttede-kjerneelementer`) | 27,065 |
 | `isRelatedTo` | Competence aim → ESCO skill (`urn:graph:koblinger`) | 23,940 |
 | `precedes` | `u:bygger-paa`, in the opposite direction: the aim that is built on comes first | 13,937 |
 | `replacedBy` | Curriculum → the curriculum that replaces it (`u:erstattes-av`) | 73 |
 
-The figures are from 11 December 2026: 518 curricula, 18,368 items and 83,383 associations.
+The figures are from 13 December 2026: 518 curricula, 18,368 items and 101,751 associations.
 
 **The ESCO links** are the same as in [competence aims and ESCO skills](km-esco.en.md). The SKOS relation goes in
 `notes`, for example `skos:narrowMatch`. `skos:exactMatch` would become `exactMatchOf`, but no links are that strong
@@ -102,11 +109,11 @@ A link to ESCO looks like this:
 {
   "identifier": "4ff8def1-9b23-59ea-88bf-7dbbd5240557",
   "associationType": "isRelatedTo",
-  "uri": "urn:uuid:4ff8def1-9b23-59ea-88bf-7dbbd5240557",
+  "uri": "https://sparql.mjolne.com/ims/case/v1p1/CFAssociations/4ff8def1-9b23-59ea-88bf-7dbbd5240557",
   "originNodeURI": {
     "title": "KM9902",
     "identifier": "8bb0e394-573b-572f-956f-9ea08fb69acc",
-    "uri": "http://psi.udir.no/kl06/KM9902"
+    "uri": "https://sparql.mjolne.com/ims/case/v1p1/CFItems/8bb0e394-573b-572f-956f-9ea08fb69acc"
   },
   "destinationNodeURI": {
     "title": "kvalitetsstandarder",
@@ -230,6 +237,8 @@ Decided on 11 December 2026:
 - **Language.** The packages are in the language the curriculum was adopted in. An English package with
   `isTranslationOf` (new in CASE 1.1) may come later.
 - **LK06.** Only LK20 is included.
+- **`uri`** (decided 13 December 2026) is the address in the API, not the PSI. The PSI goes in `officialSourceURL` and
+  in the `exactMatchOf` associations. See [Identification](#the-mapping).
 
 ## Not certified
 
