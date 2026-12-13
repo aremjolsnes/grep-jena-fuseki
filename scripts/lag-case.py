@@ -46,9 +46,10 @@ STATUS = {'status_publisert': 'Adopted', 'status_utgaatt': 'Deprecated'}
 
 # educationLevel: CEDS-kodene for trinn, som CASE-verktøyene forstår. Koblet etter skoleår og alder (1. trinn
 # begynner det året eleven fyller seks, som amerikansk grade 1), ikke etter innhold. Avgjort 2026-12-11.
-# Opplæring i bedrift og forberedende opplæring for voksne (FOV) får ingen kode.
+# Forberedende opplæring for voksne (FOV) får AE (Adult Education, avgjort 2026-12-13). Opplæring i bedrift får ingen kode.
 CEDS = {'aarstrinn%d' % n: '%02d' % n for n in range(1, 11)}
-CEDS.update({'vg1': '11', 'vg2': '12', 'vg3': '13', 'paabygning_generell_studiekompetanse': '13'})
+CEDS.update({'vg1': '11', 'vg2': '12', 'vg3': '13', 'paabygning_generell_studiekompetanse': '13',
+             'aarstrinn_fov': 'AE'})
 
 ELEMENTTYPER = {
     'kompetansemaalsett': ('http://psi.udir.no/ontologi/kl06/kompetansemaalsett_lk20', 'Competence aim set',

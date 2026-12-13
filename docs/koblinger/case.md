@@ -229,7 +229,8 @@ Avgjort 11.12.2026:
   | 1.–10. trinn | `01`–`10` |
   | vg1, vg2 | `11`, `12` |
   | vg3, påbygging til generell studiekompetanse | `13` |
-  | Opplæring i bedrift, forberedende opplæring for voksne (FOV) | ingen kode |
+  | Forberedende opplæring for voksne (FOV) | `AE` (Adult Education), avgjort 13.12.2026 |
+  | Opplæring i bedrift | ingen kode |
 
   Greps eget navn på trinnet står i tittelen på kompetansemålsettet, for eksempel «Kompetansemål og vurdering 10.
   trinn».

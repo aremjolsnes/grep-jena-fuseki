@@ -230,7 +230,8 @@ Decided on 11 December 2026:
   | 1st–10th grade (1.–10. trinn) | `01`–`10` |
   | vg1, vg2 | `11`, `12` |
   | vg3, supplementary year for general university admission (påbygging) | `13` |
-  | Apprenticeship (opplæring i bedrift), preparatory adult education (FOV) | no code |
+  | Preparatory adult education (FOV) | `AE` (Adult Education), decided 13 December 2026 |
+  | Apprenticeship (opplæring i bedrift) | no code |
 
   Grep's own name for the grade is in the title of the competence aim set, for example "Kompetansemål og vurdering
   10. trinn".
