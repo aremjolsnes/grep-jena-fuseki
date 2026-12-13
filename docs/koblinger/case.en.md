@@ -84,7 +84,7 @@ itself uses as the address.
 `https://sparql.mjolne.com/ims/case/v1p1/CFItems/94edf953-7269-59a1-a15e-0ed2f5cf343c`. CASE requires `uri` to return
 CASE JSON, and the PSI returns Grep's own data. So the curriculum's PSI goes in `officialSourceURL`, and every item
 has an `exactMatchOf` association to its PSI with `targetType` `ext:Grep`. That node has its own UUID (v5 of `"grep "`
-plus the PSI), so that it differs from the item's. If the API moves, `uri` changes, but `identifier` stays the same.
+plus the PSI), so that it differs from the item's. If the API moves, `uri` changes, but `identifier` stays the same (see [If the API moves](#if-the-api-moves)).
 
 ## The associations in the packages
 
@@ -258,6 +258,25 @@ ourselves.
 The packages are made from the graph every time, so they follow the Grep data and the ESCO links without manual
 updates. If the mapping changes, change both `scripts/lag-case.py` and `ontologi/case.ttl`. Set the date
 `KARTLEGGING_ENDRET` in the script and `dcterms:modified` in `case.ttl` to the same day.
+
+### If the API moves
+
+`uri` is tied to the domain `sparql.mjolne.com`. That is the price of `uri` returning CASE JSON, as the standard
+requires. `identifier` and the PSI are tied to Grep and do not change.
+
+To move the API:
+
+1. Put the route (`app/ims/case/v1p1/[...sti]/route.ts` and `lib/case.ts` in sparql-workbench) where the API is to
+   live. The route builds its own links from the address it is called on, so it needs no changes.
+2. Set the environment variable `CASE_API_URL` to the new address (for example `https://new.example/ims/case/v1p1`)
+   in the step that runs `lag-case.py` in `.github/workflows/ingest-data.yml`.
+3. The next nightly run writes all the packages again with new `uri` values.
+4. Let the old address redirect (HTTP 308) to the new one for a while, so that links others have stored keep working.
+
+**For those who use the API:** Store and compare on `identifier`, not on `uri`. CASE uses `identifier` as the key,
+so a tool that fetches the packages again after a move sees the same objects at a new address, not new objects. To
+link to Grep, use the PSI in the `exactMatchOf` association (`ext:Grep`) or `officialSourceURL`, which do not change
+either.
 
 ## Terms
 

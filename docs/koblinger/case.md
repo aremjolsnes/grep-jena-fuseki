@@ -83,7 +83,7 @@ bruker som adresse.
 `https://sparql.mjolne.com/ims/case/v1p1/CFItems/94edf953-7269-59a1-a15e-0ed2f5cf343c`. CASE krever at `uri` gir
 CASE-JSON, og PSI-en gir Greps egne data. Læreplanens PSI står derfor i `officialSourceURL`, og hvert element har en
 `exactMatchOf`-kobling til sin PSI med `targetType` `ext:Grep`. Den noden har en egen UUID (v5 av `"grep "` pluss
-PSI-en), så den ikke blir lik elementets. Flytter API-et, endres `uri`, men `identifier` står fast.
+PSI-en), så den ikke blir lik elementets. Flytter API-et, endres `uri`, men `identifier` står fast (se [Hvis API-et flytter](#hvis-api-et-flytter)).
 
 ## Koblingene i pakkene
 
@@ -255,6 +255,25 @@ utover standarden, så valideringen fanger også opp felt vi har lagt til selv.
 Pakkene lages fra grafen hver gang, så de følger Grep-dataene og ESCO-koblingene uten at noe må oppdateres for
 hånd. Endres kartleggingen, endres både `scripts/lag-case.py` og `ontologi/case.ttl`. Datoen
 `KARTLEGGING_ENDRET` i skriptet og `dcterms:modified` i `case.ttl` settes til samme dag.
+
+### Hvis API-et flytter
+
+`uri` er bundet til domenet `sparql.mjolne.com`. Det er prisen for at `uri` gir CASE-JSON, slik standarden krever.
+`identifier` og PSI-en er bundet til Grep og endres ikke.
+
+Slik flyttes API-et:
+
+1. Legg ruten (`app/ims/case/v1p1/[...sti]/route.ts` og `lib/case.ts` i sparql-workbench) der API-et skal ligge.
+   Ruten lager sine egne lenker ut fra adressen den blir kalt på, så den trenger ingen endring.
+2. Sett miljøvariabelen `CASE_API_URL` til den nye adressen (for eksempel `https://ny.example/ims/case/v1p1`) i
+   steget som kjører `lag-case.py` i `.github/workflows/ingest-data.yml`.
+3. Neste nattlige kjøring skriver alle pakkene på nytt med nye `uri`-er.
+4. La den gamle adressen sende videre (HTTP 308) til den nye en stund, så lenker andre har lagret, fortsatt virker.
+
+**For dem som bruker API-et:** Lagre og sammenlign på `identifier`, ikke på `uri`. CASE bruker `identifier` som
+nøkkel, så et verktøy som henter pakkene på nytt etter en flytting, ser de samme objektene med ny adresse og ikke
+nye objekter. Den som vil koble til Grep, kan bruke PSI-en i `exactMatchOf`-koblingen (`ext:Grep`) eller
+`officialSourceURL`, som heller ikke endres.
 
 ## Vilkår
 
